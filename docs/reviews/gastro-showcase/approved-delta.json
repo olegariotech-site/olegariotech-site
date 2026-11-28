@@ -12,6 +12,6 @@
     "scripts/verify-issue-138-scope.mjs": "0e00254d7c194780ec518863e970f0983fe8aaec",
     "scripts/verify-pre-ads-134-journeys.mjs": "4a2a531b612810bdf1914a53d419a083ad4491db",
     "scripts/verify-gastro-showcase.mjs": "a8ad717e54783041fa91f686bbf4fe5164524e79",
-    ".github/workflows/gastro-showcase-qa.yml": "cbca03450df62d7574c435a11c103dd515e063a1"
+    ".github/workflows/gastro-showcase-qa.yml": "68434f486dad44b4e02f0ecdbf78b7f18c81e026"
   }
 }

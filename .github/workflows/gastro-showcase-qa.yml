@@ -42,3 +42,79 @@ jobs:
           name: ot-gastro-showcase-${{ matrix.engine }}
           path: /tmp/ot-gastro-qa
           retention-days: 30
+
+  historical-differential:
+    name: Gastro differential (${{ matrix.kind }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: showroom
+            runner: ubuntu-latest
+            playwright: 1.62.1
+          - kind: v3
+            runner: ubuntu-24.04
+            playwright: 1.56.1
+          - kind: final-mobile
+            runner: ubuntu-24.04
+            playwright: 1.56.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@${{ matrix.playwright }} @axe-core/playwright@4.10.2
+      - run: npx playwright install --with-deps webkit
+      - name: Compare the actual published base and candidate; preserve every historical assertion
+        env:
+          KIND: ${{ matrix.kind }}
+          BASE: '660037e53e8a87dcc91a3167d6390d34b5bc3883'
+          CANDIDATE: ${{ github.event.pull_request.head.sha }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+          OT_QA_ENGINES: webkit
+        run: |
+          set -euo pipefail
+          test "$BASE" = "$EVENT_BASE"
+          test "$(git rev-parse HEAD^{tree})" = "$(git rev-parse "$CANDIDATE^{tree}")"
+          out=/tmp/ot-gastro-differential
+          mkdir -p "$out"
+          git worktree add --detach /tmp/ot-gastro-published "$BASE"
+          ln -s "$PWD/node_modules" /tmp/ot-gastro-published/node_modules
+          git worktree add --detach /tmp/ot-gastro-v3-before d89b56b546d1ec26e3ea4232b8e9eef642e2a810
+          candidate="$PWD"
+          case "$KIND" in
+            showroom) script=verify-showroom.mjs; export OT_QA_PARTS=scenarios; order="base candidate" ;;
+            v3) script=verify-premium-v3.mjs; export OT_QA_WIDTHS=1366; order="base candidate candidate base" ;;
+            final-mobile) script=verify-premium-v3-final.mjs; export OT_V3_BEFORE_DIR=/tmp/ot-gastro-v3-before; order="base candidate candidate base" ;;
+            *) exit 2 ;;
+          esac
+          test "$(git rev-parse "$BASE:scripts/$script")" = "$(git rev-parse "$CANDIDATE:scripts/$script")"
+          printf 'base=%s\ncandidate=%s\nscript=%s\nscript_blob=%s\n' "$BASE" "$CANDIDATE" "$script" "$(git rev-parse "$BASE:scripts/$script")" | tee "$out/refs.txt"
+          printf 'trial\tvariant\texit\n' > "$out/results.tsv"
+          n=0
+          failed=0
+          for version in $order; do
+            n=$((n+1))
+            folder="$out/$n-$version"
+            mkdir -p "$folder"
+            if [ "$version" = base ]; then root=/tmp/ot-gastro-published; else root="$candidate"; fi
+            set +e
+            (cd "$root" && OT_QA_OUTPUT="$folder" OT_FINAL_OUTPUT="$folder" OT_QA_RUN_LABEL="$version" node "scripts/$script") > "$folder/run.log" 2>&1
+            code=$?
+            set -e
+            printf '%s\t%s\t%s\n' "$n" "$version" "$code" | tee -a "$out/results.tsv"
+            tail -n 45 "$folder/run.log"
+            if [ "$code" -ne 0 ]; then failed=1; fi
+          done
+          cat "$out/results.tsv"
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ot-gastro-differential-${{ matrix.kind }}
+          path: /tmp/ot-gastro-differential
+          retention-days: 30
