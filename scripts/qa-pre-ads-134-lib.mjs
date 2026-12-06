@@ -79,8 +79,9 @@ export async function answer(page){
   const selected=page.locator('.step[data-step="'+i+'"] .opt.selected');
   const next=page.locator('.step.active[data-step="'+(i+1)+'"]');
   const hitTest=()=>option.evaluate(el=>{
-   const r=el.getBoundingClientRect(),x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)),y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2)),target=document.elementFromPoint(x,y);
-   return {ok:target===el||el.contains(target),target:target?.tagName+'#'+(target?.id||'')+'.'+(typeof target?.className==='string'?target.className:'')};
+   const r=el.getBoundingClientRect(),x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)),y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2)),target=document.elementFromPoint(x,y),path=[];
+   for(let node=target;node&&path.length<6;node=node.parentElement)path.push(node.tagName+'#'+(node.id||'')+'.'+(typeof node.className==='string'?node.className:''));
+   return {ok:target===el||el.contains(target),point:{x,y},rect:{left:r.left,top:r.top,width:r.width,height:r.height},target:target?.tagName+'#'+(target?.id||'')+'.'+(typeof target?.className==='string'?target.className:''),targetHTML:target?.outerHTML?.slice(0,500),targetPath:path,closestOpt:target?.closest('.opt')?.outerHTML?.slice(0,400),optionHTML:el.outerHTML.slice(0,700)};
   });
   const waitForResponse=async()=>Promise.race([
    selected.waitFor({state:'attached',timeout:2500}).then(()=> 'selected').catch(()=>null),
@@ -88,13 +89,21 @@ export async function answer(page){
   ]);
   await option.scrollIntoViewIfNeeded();
   let hit=await hitTest();
-  if(!hit.ok)throw new Error('Diagnostic option is obscured at step '+i+': '+JSON.stringify(hit));
+  if(!hit.ok){
+   const output=process.env.OT_137_CONSENT_OUTPUT||process.env.OT_134_OUTPUT||'/tmp',shot=output+'/hit-test-step-'+i+'-'+Date.now()+'.png';
+   await page.screenshot({path:shot}).catch(()=>{});
+   throw new Error('Diagnostic option is obscured at step '+i+': '+JSON.stringify({...hit,screenshot:shot}));
+  }
   await option.click({timeout:10000});
   let response=await waitForResponse();
   if(!response&&await page.locator('.step.active').getAttribute('data-step')===String(i)){
    await option.scrollIntoViewIfNeeded();
    hit=await hitTest();
-   if(!hit.ok)throw new Error('Diagnostic option remained obscured on retry at step '+i+': '+JSON.stringify(hit));
+   if(!hit.ok){
+    const output=process.env.OT_137_CONSENT_OUTPUT||process.env.OT_134_OUTPUT||'/tmp',shot=output+'/hit-test-retry-step-'+i+'-'+Date.now()+'.png';
+    await page.screenshot({path:shot}).catch(()=>{});
+    throw new Error('Diagnostic option remained obscured on retry at step '+i+': '+JSON.stringify({...hit,screenshot:shot}));
+   }
    await option.click({timeout:10000});
    response=await waitForResponse();
   }
