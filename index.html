@@ -582,13 +582,23 @@
     function scheduleScrollSpy(){if(spyTick)return;spyTick=true;requestAnimationFrame(()=>{syncScrollSpy();spyTick=false})}
     addEventListener('scroll',scheduleScrollSpy,{passive:true});addEventListener('resize',scheduleScrollSpy,{passive:true});
     const headerRoot=document.documentElement;
+    let headerSyncFrame=0,lastHeaderHeight='';
     function syncHeader(){
-      const mobile=innerWidth<=900,header=document.querySelector(mobile?'.mobile-header':'.topbar');
-      // Hysteresis keeps the threshold stable. Page padding remains at the expanded height.
-      if(mobile){if(scrollY>96)header.classList.add('is-compact');else if(scrollY<24)header.classList.remove('is-compact');}
-      else document.querySelector('.mobile-header')?.classList.remove('is-compact');
-      if(header)headerRoot.style.setProperty('--ot-header-height',`${header.getBoundingClientRect().height}px`);
-      scheduleScrollSpy();
+      // ResizeObserver only schedules work. Class/style writes run in the next frame,
+      // outside the observer delivery cycle, and unchanged heights are not rewritten.
+      if(headerSyncFrame)return;
+      headerSyncFrame=requestAnimationFrame(()=>{
+        headerSyncFrame=0;
+        const mobile=innerWidth<=900,header=document.querySelector(mobile?'.mobile-header':'.topbar');
+        // Hysteresis keeps the threshold stable. Page padding remains at the expanded height.
+        if(mobile){if(scrollY>96)header.classList.add('is-compact');else if(scrollY<24)header.classList.remove('is-compact');}
+        else document.querySelector('.mobile-header')?.classList.remove('is-compact');
+        if(header){
+          const nextHeight=`${header.getBoundingClientRect().height}px`;
+          if(nextHeight!==lastHeaderHeight){lastHeaderHeight=nextHeight;headerRoot.style.setProperty('--ot-header-height',nextHeight);}
+        }
+        scheduleScrollSpy();
+      });
     }
     new ResizeObserver(syncHeader).observe(document.querySelector('.mobile-header'));
     new ResizeObserver(syncHeader).observe(document.querySelector('.topbar'));
