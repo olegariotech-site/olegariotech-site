@@ -26,8 +26,29 @@ const server=createServer(async(req,res)=>{try{
 const report={status:'RUNNING',views:[],extendedCatalog:[],noJavaScript:[],limits:['Linux browser simulation; no physical-device certification.','External fonts and destinations are intercepted. No WhatsApp, checkout or analytics is sent.']};
 async function context(browser,options={}){
  const c=await browser.newContext({...options,serviceWorkers:'block'});const tags=[],errors=[],missing=[];
+ await c.addInitScript(()=>{
+  const Native=window.ResizeObserver;if(!Native)return;
+  const calls=[];let nextId=0;
+  window.__otRODiagnostics=calls;
+  const label=node=>({tag:node?.tagName||'',id:node?.id||'',className:typeof node?.className==='string'?node.className:'',role:node?.getAttribute?.('role')||''});
+  window.ResizeObserver=class extends Native{
+   constructor(callback){
+    const id=++nextId,createdAt=new Error('ResizeObserver created').stack;
+    super((entries,observer)=>{
+     calls.push({id,createdAt,at:performance.now(),viewport:[innerWidth,innerHeight],scroll:[scrollX,scrollY],entries:entries.map(entry=>({target:label(entry.target),contentRect:{width:entry.contentRect.width,height:entry.contentRect.height}}))});
+     if(calls.length>80)calls.shift();
+     callback(entries,observer);
+    });
+   }
+  };
+  addEventListener('error',event=>{
+   if(/ResizeObserver loop/.test(event.message||'')){
+    (window.__otROLoopEvents ||= []).push({message:event.message,url:location.href,at:performance.now(),recentObservers:calls.slice(-16)});
+   }
+  },true);
+ });
  await c.route('**/*',route=>{if(new URL(route.request().url()).origin===base)return route.continue();if(/googletagmanager|google-analytics|connect\.facebook/.test(route.request().url()))tags.push(route.request().url());return route.fulfill({status:200,contentType:route.request().resourceType()==='document'?'text/html':'application/javascript',body:''});});
- c.on('page',p=>{p.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message);});p.on('response',r=>{if(r.status()===404)missing.push(r.url());});});return {c,tags,errors,missing};
+ c.on('page',p=>{p.on('pageerror',e=>{errors.push(e.message);const url=p.url();console.error('PAGE ERROR',url,e.message);p.evaluate(()=>({url:location.href,loops:window.__otROLoopEvents||[],recentObservers:(window.__otRODiagnostics||[]).slice(-16)})).then(data=>console.error('PAGE ERROR DIAGNOSTICS',JSON.stringify(data))).catch(error=>console.error('PAGE ERROR DIAGNOSTICS UNAVAILABLE',String(error)));});p.on('response',r=>{if(r.status()===404)missing.push(r.url());});});return {c,tags,errors,missing};
 }
 async function selected(page,key){await page.waitForFunction(k=>document.querySelector('#projectStage').dataset.selectedProject===k&&!document.querySelector('#projectStage').hasAttribute('aria-busy'),key);await page.locator('.case-screen img').scrollIntoViewIfNeeded();try{await page.waitForFunction(()=>{const img=document.querySelector('.case-screen img');return img?.complete&&img.naturalWidth>0&&img.currentSrc===img.src;});}catch(error){console.error('IMAGE STATE',key,await page.locator('.case-screen').evaluate(el=>({html:el.outerHTML,complete:el.querySelector('img').complete,naturalWidth:el.querySelector('img').naturalWidth,currentSrc:el.querySelector('img').currentSrc})));throw error;}await page.locator('.case-screen img').evaluate(img=>img.decode());}
 async function overflow(p){assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');}
