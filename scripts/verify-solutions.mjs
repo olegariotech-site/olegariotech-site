@@ -1,3 +1,4 @@
+import {catalog} from '../assets/js/ot-catalog-data.mjs';
 // Focused regression for Solution 03 and the existing solution controls.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -6,7 +7,7 @@ const base=process.env.OT_TEST_URL||'http://127.0.0.1:4173';
 const output=process.env.OT_QA_OUTPUT||'/tmp/ot-immersive-qa';
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.OT_CHROME_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const message='Olá, OT! Vi o projeto Armazém Ripamonti na Solução 03 e quero avaliar uma estrutura semelhante para minha empresa.';
+const message=`Olá, OT! Vi o projeto ${catalog.projects.ripamonti.title} na Solução 03 e quero avaliar uma estrutura semelhante para minha empresa.`;
 const bullets=['Identidade e apresentação profissional.','Site responsivo com foco comercial.','WhatsApp integrado à jornada do cliente.','Presença local e organização das informações.','Estrutura preparada para medir e evoluir.'];
 const captures='.topbar,.desktop-rail,.mobile-header,.mobile-nav,.experience-controls,.scroll-progress,.wa-fab,.skip-link,.skip-link:focus,.skip-link:focus-visible{visibility:hidden!important}';
 const report=[];
@@ -82,15 +83,15 @@ async function run(width,height,reduced=false){
   assert.equal(await page.locator('#solutionContent h3').innerText(),'Fazer o digital trabalhar na mesma direção');
   assert.deepEqual(await page.locator('#solutionContent li').allTextContents(),bullets);
   assert.equal(await page.locator('.solution-case__status').innerText(),'PROJETO REAL · PUBLICADO');
-  assert.equal(await page.locator('.solution-case h4').innerText(),'Armazém Ripamonti');
-  assert.equal(await page.locator('.solution-case blockquote').innerText(),'“Exatamente como eu queria .trabalho perfeito estou muito satisfeito”');
-  assert.equal(await page.locator('.solution-case figcaption').innerText(),'— Evandro Ripamonti');
+  assert.equal(await page.locator('.solution-case h4').innerText(),catalog.projects.ripamonti.title);
+  assert.equal(await page.locator('.solution-case blockquote').innerText(),`“${catalog.projects.ripamonti.testimonial.quote}”`);
+  assert.equal(await page.locator('.solution-case figcaption').innerText(),`— ${catalog.projects.ripamonti.testimonial.author}`);
   assert.ok(!(await page.locator('#solutionStage').innerText()).includes('Mini Mercado'));
   const primary=page.locator('#solutionContent [data-generate-lead]'),secondary=page.locator('.solution-case__link');
   const href=await primary.getAttribute('href'),url=new URL(href);
   assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/5511912459144');assert.equal(url.searchParams.get('text'),message);
   assert.equal((await primary.innerText()).trim(),'Quero um projeto assim');
-  assert.equal(await secondary.getAttribute('href'),'https://armazemripamonti.com.br/');
+  assert.equal(await secondary.getAttribute('href'),catalog.projects.ripamonti.link);
   for(const link of [primary,secondary]){
     assert.equal(await link.getAttribute('target'),'_blank');
     assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
@@ -161,7 +162,7 @@ try{
   }
   const external=page.waitForEvent('popup');await page.locator('.solution-case__link').click();
   const published=await external;await published.waitForLoadState();
-  assert.equal(published.url(),'https://armazemripamonti.com.br/');
+  assert.equal(published.url(),catalog.projects.ripamonti.link);
   assert.equal(await published.evaluate(()=>window.opener===null),true);
   await published.close();
   assert.deepEqual(errors,[]);assert.deepEqual(notFound,[]);

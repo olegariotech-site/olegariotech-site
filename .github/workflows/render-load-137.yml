@@ -1,8 +1,8 @@
 name: OT PR 137 recording load diagnosis
+# Historical incident diagnostics remain available on demand.
+# Current qualification runs in the catalog, home, privacy and security workflows.
 on:
-  pull_request:
-    branches: [main]
-    paths: ['scripts/**', 'docs/reviews/pre-ads-134/**', '.github/workflows/render-load-137.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

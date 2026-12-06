@@ -1,0 +1,35 @@
+# Arquivos da entrega
+
+- `.github/workflows/catalog-qa.yml`
+- `.github/workflows/immersive-qa.yml`
+- `.github/workflows/pr137-investigation.yml`
+- `.github/workflows/premium-v3-qa.yml`
+- `.github/workflows/render-load-137.yml`
+- `.github/workflows/showroom-integration-qa.yml`
+- `.github/workflows/v3-causal-137.yml`
+- `README.md`
+- `assets/js/ot-catalog-data.mjs`
+- `assets/js/ot-project-showroom.mjs`
+- `assets/js/ot-v2.js`
+- `data/README.md`
+- `data/catalog.json`
+- `docs/reviews/catalog-autonomy/FILES.md`
+- `docs/reviews/catalog-autonomy/README.md`
+- `docs/reviews/catalog-autonomy/catalog-browser-report.json`
+- `docs/reviews/catalog-autonomy/catalog-unit-results.txt`
+- `index.html`
+- `produtos/index.html`
+- `scripts/build-showroom.mjs`
+- `scripts/catalog-contract.mjs`
+- `scripts/catalog-lib.mjs`
+- `scripts/manage-catalog.mjs`
+- `scripts/measure-cosmic-immersive.mjs`
+- `scripts/verify-catalog-browser.mjs`
+- `scripts/verify-catalog.mjs`
+- `scripts/verify-continuum.mjs`
+- `scripts/verify-immersive.mjs`
+- `scripts/verify-issue-138-scope.mjs`
+- `scripts/verify-pre-ads-134-scope.mjs`
+- `scripts/verify-premium-v3.mjs`
+- `scripts/verify-showroom.mjs`
+- `scripts/verify-solutions.mjs`

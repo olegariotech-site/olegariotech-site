@@ -1,0 +1,9 @@
+PASS Canonical JSON, compiled fixture and both public HTML regions match
+PASS Each case has one HTTPS project action and one contextual contact action
+PASS 14 invalid URL, traversal, missing-image, field and reference variants rejected
+PASS Hero, default consent and privacy navigation mutations fail outside editorial regions
+PASS New client, product, category, order, visibility, featured card and initial fallback update without engine edits
+PASS Concept behavior depends on record type, including a new ID and brand-first initial view
+PASS All editorial renderers escape HTML and attributes; inline JSON escapes script terminators
+PASS Invalid catalog aborts before changing public output
+{"status":"PASS","checks":8,"invalidCatalogControls":14,"projects":6,"products":4}

@@ -1,3 +1,5 @@
+import {catalog,featuredOrder} from '../assets/js/ot-catalog-data.mjs';
+import {projectCatalogChanges,verifyCatalogGenerated} from './catalog-contract.mjs';
 // Gate B: actual home, canonical copy, complete-home regression and equivalent performance.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -7,7 +9,7 @@ import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {media,order} from '../assets/js/ot-project-showroom.mjs';
-const initial='kl';
+const initial=catalog.initial,first=order[0],second=order[1%order.length],previous=order.at(-2)||first,realKeys=order.filter(key=>catalog.projects[key].type==='client');
 const playwright=await import(process.env.OT_PLAYWRIGHT_MODULE||'playwright');
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const dir='';
@@ -32,12 +34,10 @@ async function closeBaseline(){baselineServer?.close();if(baselineDirectory)exec
 const report={baseCommit:process.env.OT_BASELINE_COMMIT||'cef32459b58c3ce779e526a4e6ef7b76e74f8c67',browserPath:'Browser plugin not available; existing Playwright runner',scenarios:[],responsive:[],links:[],performance:[],limitations:['Engine simulation on Linux; no physical Safari/iPhone, real speaker output or WhatsApp send.','Real consent and analytics implementation exercised against intercepted tag/network destinations.','Performance compares the complete baseline and integrated home under equivalent lab conditions; not field INP.']};
 const source=await readFile(resolve(root,'index.html'),'utf8');
 const baselineSource=execFileSync('git',['show',report.baseCommit+':index.html'],{cwd:root,encoding:'utf8'});
-const projects=JSON.parse(source.match(/const projects=(\{[\s\S]*?\n\});/)[1]);
-const approvedProjects=JSON.parse(baselineSource.match(/const projects=(\{[\s\S]*?\n\});/)[1]);
-if(source.includes('/assets/css/ot-premium-v3.css')&&projects.ripamonti.testimonial.quote==='Exatamente como eu queria .trabalho perfeito estou muito satisfeito'){assert.equal(approvedProjects.ripamonti.testimonial.quote,'Exatamente como eu queria. Trabalho perfeito, estou muito satisfeito.');approvedProjects.ripamonti.testimonial.quote='Exatamente como eu queria .trabalho perfeito estou muito satisfeito';}
-assert.deepEqual(projects,approvedProjects,'Approved catalog: only verified Ripamonti literal punctuation correction allowed.');
+verifyCatalogGenerated();
+const projects=catalog.projects;
 const changed=execFileSync('git',['diff','--name-only',report.baseCommit],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean);
-assert.equal(initial,'kl');assert.equal(order.length,6);
+assert.ok(order.includes(initial));
 // V3 has explicit, narrower preservation contracts for its approved founder/consent/proof changes.
 // Keep every legacy runtime/interaction check below; the V2-only copy gate still applies to V2 pages.
 if(source.includes('/assets/css/ot-premium-v3.css')){
@@ -101,7 +101,8 @@ assert.equal(currentEarth.slice(currentEarth.indexOf('  function init()'),curren
 assert.equal(currentEarth.slice(currentEarth.indexOf('  function draw(now)'),currentEarth.indexOf('  function draw2D')),originalEarth.slice(originalEarth.indexOf('  function draw(now)'),originalEarth.indexOf('  function draw2D')),'Original WebGL drawing preserved');
 const stripRenderer=text=>text.replace(/    function renderProjectMedia\([\s\S]*?(?=    const mobileLinks=)/,'').replace(/    \/\/ Compatibility entry point[^\n]*\n    function renderProject[^\n]*\n\n/,'');
 const mainScript=text=>text.slice(text.indexOf('    const solutions='),text.indexOf('  </script>',text.indexOf('    const solutions=')));
-assert.equal(stripRenderer(mainScript(source).replace('Exatamente como eu queria .trabalho perfeito estou muito satisfeito','Exatamente como eu queria. Trabalho perfeito, estou muito satisfeito.')),stripRenderer(mainScript(baselineSource)),'All inline solution, navigation, audio and planet code preserved');
+const historicalSource=projectCatalogChanges('index.html',Buffer.from(source)).toString();
+assert.equal(stripRenderer(mainScript(historicalSource).replace('Exatamente como eu queria .trabalho perfeito estou muito satisfeito','Exatamente como eu queria. Trabalho perfeito, estou muito satisfeito.')),stripRenderer(mainScript(baselineSource)),'All inline solution, navigation, audio and planet code preserved');
 const fonts=new Map();
 async function configure(context,{baseline=false}={}){
   await context.addInitScript(()=>{
@@ -156,7 +157,7 @@ async function checkCase(page,key,width){
     assert.equal(await page.locator('.case-testimonial figcaption strong').innerText(),p.testimonial.author);
     assert.equal(await page.locator('.case-testimonial a').getAttribute('href'),p.testimonial.source);
   }else assert.equal(await page.locator('.case-testimonial').count(),0);
-  assert.match(await page.locator('.case-status').innerText(),key==='navalha'?/CONCEITO \/ DEMONSTRAÇÃO OT/:/PROJETO REAL · NO AR/);
+  assert.match(await page.locator('.case-status').innerText(),projects[key].type==='concept'?/CONCEITO \/ DEMONSTRAÇÃO OT/:projects[key].type==='solution'?/SOLUÇÃO OT/:/PROJETO REAL · NO AR/);
   const details=page.locator('.case-story');await details.locator('summary').click();
   assert.equal(await details.getAttribute('open'),'');
   assert.deepEqual(await details.locator('dd').allTextContents(),[p.challenge,p.strategy]);
@@ -173,12 +174,12 @@ async function checkCase(page,key,width){
   const actual=await screen.evaluate(img=>({src:img.currentSrc,width:img.naturalWidth,height:img.naturalHeight,box:img.getBoundingClientRect().toJSON()}));
   assert.ok(actual.width>0&&actual.height>0);
   assert.ok(Math.abs(actual.box.width/actual.box.height-actual.width/actual.height)<.01,'Screen image retains its native ratio');
-  if(key!=='navalha')assert.ok(actual.src.endsWith(width<=600?media[key].mobile.replace(/^\.\//,''):media[key].desktop.replace(/^\.\//,'')));
+  if(projects[key].type!=='concept')assert.ok(actual.src.endsWith(width<=600?media[key].mobile.replace(/^\.\//,''):media[key].desktop.replace(/^\.\//,'')));
   assert.equal(await page.locator('#projectStage [data-project-link]').count(),1,'Published-project CTA is unique');
   assert.equal(await page.locator('#projectStage [data-generate-lead]').count(),1,'Contact CTA is unique');
   const device=width<=600?'mobile':'desktop';
   assert.equal(await page.locator('.case-screen').getAttribute('data-view'),device);
-  if(key!=='navalha'){
+  if(projects[key].type!=='concept'){
     assert.equal(await page.locator(`button[data-view=${device}]`).getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('button[data-view][aria-pressed=true]').count(),1);
   }
@@ -186,7 +187,7 @@ async function checkCase(page,key,width){
     const imageBox=await page.locator('.case-media').boundingBox(),copyBox=await page.locator('.case-copy').boundingBox(),action=await primary.boundingBox();
     assert.ok(copyBox.y+copyBox.height<=imageBox.y,'Mobile identifies the client and delivery before the image');
     assert.ok(action.y+action.height<=imageBox.y,'Published project is accessible before the image');
-    if(key!=='navalha'){
+    if(projects[key].type!=='concept'){
       const toggle=page.locator('[data-expand]'),picture=page.locator('#caseCapture');
       const collapsed=(await picture.boundingBox()).height;
       assert.ok(collapsed<=320,'Initial mobile preview has a bounded height');
@@ -227,7 +228,7 @@ async function scenario(browser,engine,width,height,{reduced=false}={}){
   assert.equal(await page.locator('#inicio .hero-sub').innerText(),'Criação de sites profissionais em Valinhos e Campinas, com SEO local, WhatsApp e visão comercial para gerar oportunidades.','SEO hero copy remains correct after ot-v2.js completes');
   assert.equal(await page.locator('#solucoes .choice-heading .section-copy').innerText(),'Criamos sites profissionais e páginas de venda para empresas de Valinhos e Campinas. Escolha a situação que mais combina com seu negócio.','SEO solutions copy remains correct after ot-v2.js completes');
   assert.equal(await page.locator('#projetos h2').innerText(),'Prova antes da promessa.');
-  assert.equal(await page.locator('#projetos [role=tab]').count(),6);assert.equal(await page.locator('.case-rail [role=tab]').count(),5);
+  assert.equal(await page.locator('#projetos [role=tab]').count(),order.length);assert.equal(await page.locator('.case-rail [role=tab]').count(),order.filter(k=>projects[k].type!=='concept').length);
   assert.equal(await page.locator('#projectStage').getAttribute('data-selected-project'),initial);
   if(width<=600){
     const selectedBox=await page.locator(`[role=tab][data-project="${initial}"]`).boundingBox(),railBox=await page.locator('.case-rail').boundingBox();
@@ -257,7 +258,7 @@ async function scenario(browser,engine,width,height,{reduced=false}={}){
   for(const key of order){
     await select(page,key,width<=600);await checkCase(page,key,width);
     if(key==='acai'||key==='ripamonti'||(key==='advocacia'&&width===1440))await captureSection(page,`${name}-${key}`);
-    if(key!=='navalha'){
+    if(projects[key].type!=='concept'){
       const copy=await page.locator('.case-copy').innerHTML();
       await page.locator('button[data-kind=brand]').click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='brand');await decode(page);
       assert.equal(await page.locator('.case-copy').innerHTML(),copy,'View changes preserve copy and live actions');await overflow(page);
@@ -270,17 +271,17 @@ async function scenario(browser,engine,width,height,{reduced=false}={}){
     }
   }
   // A rapid burst must settle on the final request without stale images/copy or lost tab focus.
-  await page.evaluate(()=>['kl','ripamonti','acai','advocacia','adega','ripamonti'].forEach(key=>document.querySelector(`[role=tab][data-project="${key}"]`).click()));
-  await page.waitForFunction(()=>document.querySelector('#projectStage').dataset.selectedProject==='ripamonti'&&!document.querySelector('#projectStage').hasAttribute('aria-busy'));await decode(page);
+  await page.evaluate(keys=>keys.forEach(key=>document.querySelector(`[role=tab][data-project="${key}"]`).click()),order);
+  await page.waitForFunction(key=>document.querySelector('#projectStage').dataset.selectedProject===key&&!document.querySelector('#projectStage').hasAttribute('aria-busy'),order.at(-1));await decode(page);
   await page.evaluate(()=>window.__qaNode=document.querySelector('.case-copy'));
-  await select(page,'ripamonti');assert.equal(await page.evaluate(()=>window.__qaNode===document.querySelector('.case-copy')),true);
-  await page.locator('[role=tab][data-project=ripamonti]').focus();
-  await page.keyboard.press('Home');await page.waitForFunction(()=>document.querySelector('#projectStage').dataset.selectedProject==='acai');
-  await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>document.querySelector('#projectStage').dataset.selectedProject==='kl');
-  await page.keyboard.press('End');await page.waitForFunction(()=>document.querySelector('#projectStage').dataset.selectedProject==='navalha');
-  await page.keyboard.press('ArrowLeft');await page.waitForFunction(()=>document.querySelector('#projectStage').dataset.selectedProject==='ripamonti');await decode(page);
-  assert.equal(await page.locator('[data-project=ripamonti][role=tab]').evaluate(el=>el===document.activeElement),true);
-  assert.equal(await page.locator('[data-project=ripamonti][role=tab]').evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
+  await select(page,order.at(-1));assert.equal(await page.evaluate(()=>window.__qaNode===document.querySelector('.case-copy')),true);
+  await page.locator(`[role=tab][data-project=${order.at(-1)}]`).focus();
+  await page.keyboard.press('Home');await page.waitForFunction(key=>document.querySelector('#projectStage').dataset.selectedProject===key,first);
+  await page.keyboard.press('ArrowRight');await page.waitForFunction(key=>document.querySelector('#projectStage').dataset.selectedProject===key,second);
+  await page.keyboard.press('End');await page.waitForFunction(key=>document.querySelector('#projectStage').dataset.selectedProject===key,order.at(-1));
+  await page.keyboard.press('ArrowLeft');await page.waitForFunction(key=>document.querySelector('#projectStage').dataset.selectedProject===key,previous);await decode(page);
+  assert.equal(await page.locator(`[data-project=${previous}][role=tab]`).evaluate(el=>el===document.activeElement),true);
+  assert.equal(await page.locator(`[data-project=${previous}][role=tab]`).evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
   await captureSection(page,`${name}-focus`);
   await page.keyboard.press('Tab');assert.equal(await page.locator('#projectStage').evaluate(el=>el===document.activeElement),true);
   if(reduced){assert.equal(await page.locator('#projetos').evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==='running').length),0);assert.equal(await page.locator('.case-tab').first().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');}
@@ -298,7 +299,7 @@ async function responsive(browser,engine){
   await context.route(/\/assets\/.*\.webp$/,async route=>{await new Promise(r=>setTimeout(r,120));await route.continue()});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(preview);await ready(page);await decode(page);
-  async function state(width,key=initial,kind='website'){
+  async function state(width,key=initial,kind=projects[key].type==='concept'?'brand':'website'){
     const device=width<=600?'mobile':'desktop',set=kind==='brand'?media[key].brand:media[key];
     await page.waitForFunction(({device,key,kind,expectedSource})=>{
       const stage=document.querySelector('#projectStage'),screen=stage.querySelector('.case-screen');
@@ -306,7 +307,7 @@ async function responsive(browser,engine){
       const devices=stage.querySelector('.device-switch'),expand=stage.querySelector('[data-expand]');
       // A manually selected mobile asset can already match before matchMedia fires.
       // Await the complete responsive commit, not only the image's device label.
-      const controlsReady=key==='navalha'||(
+      const controlsReady=projects[key].type==='concept'||(
         devices.hidden===(device==='mobile')&&expand.hidden===!(device==='mobile'&&kind==='website')&&
         expand.getAttribute('aria-expanded')==='false'&&
         stage.querySelector(`button[data-view="${device}"]`).getAttribute('aria-pressed')==='true'&&
@@ -316,7 +317,7 @@ async function responsive(browser,engine){
     },{device,key,kind,expectedSource:set[device].replace(/^\.\//,'')});await decode(page);
     const src=await page.locator('.case-screen img').evaluate(img=>img.currentSrc);
     assert.ok(src.endsWith(set[device].replace(/^\.\//,'')),'Breakpoint uses the current device asset');
-    if(key!=='navalha'){
+    if(projects[key].type!=='concept'){
       assert.equal(await page.locator(`button[data-view=${device}]`).getAttribute('aria-pressed'),'true');
       assert.equal(await page.locator('button[data-view][aria-pressed=true]').count(),1);
       assert.equal(await page.locator('.device-switch').isVisible(),width>600);
@@ -327,20 +328,20 @@ async function responsive(browser,engine){
   }
   for(const key of order){
     await page.setViewportSize({width:1440,height:900});await select(page,key);
-    await state(1440,key,key==='navalha'?'brand':'website');
-    if(key!=='navalha'){
+    await state(1440,key,projects[key].type==='concept'?'brand':'website');
+    if(projects[key].type!=='concept'){
       await page.locator('button[data-view=mobile]').click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.view==='mobile');
       await page.locator('button[data-view=mobile]').focus();
     }
-    await page.setViewportSize({width:390,height:844});await state(390,key,key==='navalha'?'brand':'website');
-    if(key!=='navalha'){
+    await page.setViewportSize({width:390,height:844});await state(390,key,projects[key].type==='concept'?'brand':'website');
+    if(projects[key].type!=='concept'){
       assert.equal(await page.locator('button[data-kind=website]').evaluate(el=>el===document.activeElement),true,'Focus transfers before hiding device controls');
       await page.locator('[data-expand]').focus();await page.locator('[data-expand]').click();assert.equal(await page.locator('[data-expand]').getAttribute('aria-expanded'),'true');
     }
-    await page.setViewportSize({width:601,height:900});await state(601,key,key==='navalha'?'brand':'website');
-    if(key!=='navalha')assert.equal(await page.locator('button[data-kind=website]').evaluate(el=>el===document.activeElement),true,'Focus transfers before hiding expansion');
-    await page.setViewportSize({width:600,height:900});await state(600,key,key==='navalha'?'brand':'website');
-    if(key!=='navalha'){
+    await page.setViewportSize({width:601,height:900});await state(601,key,projects[key].type==='concept'?'brand':'website');
+    if(projects[key].type!=='concept')assert.equal(await page.locator('button[data-kind=website]').evaluate(el=>el===document.activeElement),true,'Focus transfers before hiding expansion');
+    await page.setViewportSize({width:600,height:900});await state(600,key,projects[key].type==='concept'?'brand':'website');
+    if(projects[key].type!=='concept'){
       await page.locator('button[data-kind=brand]').click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='brand');
       await page.setViewportSize({width:768,height:1024});await state(768,key,'brand');
       await page.setViewportSize({width:430,height:932});await state(430,key,'brand');
@@ -354,8 +355,8 @@ async function responsive(browser,engine){
   await page.evaluate(()=>document.querySelector('button[data-view=mobile]').click());
   await page.setViewportSize({width:390,height:844});await state(390);
   await page.setViewportSize({width:1440,height:900});await state(1440);
-  await page.evaluate(()=>document.querySelector('[role=tab][data-project=acai]').click());
-  await page.setViewportSize({width:390,height:844});await state(390,'acai');
+  await page.evaluate(key=>document.querySelector(`[role=tab][data-project=${key}]`).click(),first);
+  await page.setViewportSize({width:390,height:844});await state(390,first);
   await captureSection(page,`${engine}-responsive-final`);
   assert.deepEqual(errors,[]);await context.close();
   report.responsive.push({engine,passed:true,projects:order.length,widths:[1440,390,601,600,768,430],delayedImagesMs:120,checks:['device source','unique aria-pressed','hidden controls','focus transfer','expansion reset','view and project races']});
@@ -395,7 +396,7 @@ async function passage(page,name){
 }
 async function globalRegression(page,width,reduced){
   assert.deepEqual(await page.locator('#inicio h1>span').allTextContents(),['Sites que','geram','negócios.']);
-  assert.equal(await page.locator('#prova [data-proof-case]').count(),5);
+  assert.equal(await page.locator('#prova [data-proof-case]').count(),order.filter(k=>projects[k].type==='client').length);
   const control=page.locator(width>900?'.desktop-audio-toggle':'.mobile-audio-toggle');
   assert.ok(await control.isVisible());await control.click();
   await page.waitForFunction(()=>{const a=document.getElementById('backgroundAudio');return !a.paused&&a.currentTime>.1});
@@ -420,10 +421,10 @@ async function globalRegression(page,width,reduced){
     assert.equal(await page.locator('.solution-blueprint__node').count(),key==='digital'?4:3);
     const node=page.locator('.solution-blueprint__node').last();await node.click();assert.equal(await node.getAttribute('aria-pressed'),'true');
   }
-  assert.equal(await page.locator('.solution-case h4').innerText(),'Armazém Ripamonti');
-  assert.equal(await page.locator('.solution-case blockquote').innerText(),'“Exatamente como eu queria .trabalho perfeito estou muito satisfeito”');
+  assert.equal(await page.locator('.solution-case h4').innerText(),catalog.projects.ripamonti.title);
+  assert.equal(await page.locator('.solution-case blockquote').innerText(),`“${catalog.projects.ripamonti.testimonial.quote}”`);
   const wa=new URL(await page.locator('#solutionContent [data-generate-lead]').getAttribute('href'));
-  assert.equal(wa.searchParams.get('text'),'Olá, OT! Vi o projeto Armazém Ripamonti na Solução 03 e quero avaliar uma estrutura semelhante para minha empresa.');
+  assert.equal(wa.searchParams.get('text'),`Olá, OT! Vi o projeto ${catalog.projects.ripamonti.title} na Solução 03 e quero avaliar uma estrutura semelhante para minha empresa.`);
   await page.locator('.choice-tab[data-solution=presenca]').click();
   await page.locator(width>900?'.top-nav a[href="#metodo"]':'.mobile-nav a[href="#metodo"]').click();
   await page.waitForFunction(()=>document.querySelector('#metodo').getBoundingClientRect().top<innerHeight/2);
@@ -442,7 +443,7 @@ async function tracking(browser,engine){
     await context.route(/https:\/\/(www\.googletagmanager\.com|connect\.facebook\.net)\//,route=>route.fulfill({contentType:'text/javascript',body:''}));
     const page=await context.newPage();await page.goto(preview);await ready(page);
     const count=name=>page.evaluate(name=>(window.dataLayer||[]).filter(e=>e[0]==='event'&&e[1]===name).length,name);
-    const before=await count('select_project');await select(page,'acai');assert.equal(await count('select_project')-before,granted?1:0);
+    const before=await count('select_project');await select(page,first);assert.equal(await count('select_project')-before,granted?1:0);
     const current=await count('select_project');await page.locator('button[data-kind=brand]').click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='brand');
     await page.locator('button[data-kind=website]').click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='website');
     await page.locator('[data-expand]').click();await page.locator('[data-expand]').click();assert.equal(await count('select_project'),current,'View/expand controls do not emit project selections');
@@ -451,13 +452,13 @@ async function tracking(browser,engine){
       assert.equal(await count(event)-n,granted?1:0,'One event per authorized click: '+event);
       assert.equal(await count('generate_lead'),0,'Clicks are not confirmed leads');
     }
-    const proofCount=await count('click_proof_case'),selectionCount=await count('select_project');await page.locator('#prova [data-project=ripamonti]').click();await page.waitForFunction(()=>document.getElementById('projectStage').dataset.selectedProject==='ripamonti'&&!document.getElementById('projectStage').hasAttribute('aria-busy'));
+    const proofCount=await count('click_proof_case'),selectionCount=await count('select_project');await page.locator(`#prova [data-project=${realKeys[0]}]`).click();await page.waitForFunction(key=>document.getElementById('projectStage').dataset.selectedProject===key&&!document.getElementById('projectStage').hasAttribute('aria-busy'),realKeys[0]);
     assert.equal(await count('click_proof_case')-proofCount,granted?1:0);assert.equal(await count('select_project')-selectionCount,granted?1:0);
     if(granted){
       // The approved home exposes preference management in its existing footer.
       await page.locator('[data-footer-cookie-settings]').click();
       await page.getByRole('button',{name:'Recusar opcionais',exact:true}).click();
-      const n=await count('select_project');await select(page,'kl');assert.equal(await count('select_project'),n,'Revocation suppresses further events');
+      const n=await count('select_project');await select(page,initial);assert.equal(await count('select_project'),n,'Revocation suppresses further events');
     }
     await writeFile(`${output}/${engine}-accessible-case-${granted}.txt`,await page.locator('#projectStage').ariaSnapshot());
     await context.close();
@@ -475,7 +476,7 @@ async function baselineCaptures(browser,width,height){
   const url=await baselineURL(),context=await browser.newContext({viewport:{width,height},reducedMotion:'no-preference'});await configure(context,{baseline:true});
   const page=await context.newPage();await page.goto(url+'/',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.OTAnalytics&&document.querySelector('#prova'));await page.evaluate(()=>document.fonts.ready);
   const name=`before-${width}x${height}`;await captureHome(page,name+'-home');await passage(page,name+'-passage');
-  for(const key of ['kl','acai','ripamonti']){
+  for(const key of (await page.locator('#projetos [role=tab]').evaluateAll(tabs=>tabs.slice(0,3).map(tab=>tab.dataset.project)))){
     await page.locator(`.project-tab[data-project=${key}]`).click();await page.locator('#projectStage img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     await captureSection(page,`${name}-${key}`);
   }
@@ -496,7 +497,7 @@ async function performanceHome(browser,width,height){
       const js=resources.filter(r=>r.name.match(/\.(m?js)(\?|$)/));
       const inlineBytes=await page.locator('script:not([src]):not([type="application/ld+json"])').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+new TextEncoder().encode(node.textContent).length,0));
       const renderReadyMs=[];
-      for(const key of ['acai','kl','ripamonti']){const start=performance.now();await page.locator(`[role=tab][data-project=${key}]`).click();await page.waitForFunction(key=>{const s=document.getElementById('projectStage');return (s.dataset.selectedProject||s.dataset.project)===key&&!s.hasAttribute('aria-busy')},key);renderReadyMs.push(Math.round(performance.now()-start));}
+      for(const key of (await page.locator('#projetos [role=tab]').evaluateAll(tabs=>tabs.slice(0,3).map(tab=>tab.dataset.project)))){const start=performance.now();await page.locator(`[role=tab][data-project=${key}]`).click();await page.waitForFunction(key=>{const s=document.getElementById('projectStage');return (s.dataset.selectedProject||s.dataset.project)===key&&!s.hasAttribute('aria-busy')},key);renderReadyMs.push(Math.round(performance.now()-start));}
       await page.waitForTimeout(100);const interactionMaxMs=await page.evaluate(()=>window.__qaMetrics.interactionDuration);
       runs.push({lcpMs:Math.round(metrics.lcp),cls:Number(metrics.cls.toFixed(5)),layoutShifts:metrics.layoutShifts,htmlBodyBytes:metrics.navigation.encodedBodySize,jsBodyBytes:js.reduce((sum,r)=>sum+r.bytes,0),inlineJSBytes:inlineBytes,totalBodyBytes:metrics.navigation.encodedBodySize+resources.reduce((sum,r)=>sum+r.bytes,0),interactionMaxMs,renderReadyMs});
       if(i===0){await captureHome(page,`performance-${version}-${width}-home`);await passage(page,`performance-${version}-${width}-passage`);}

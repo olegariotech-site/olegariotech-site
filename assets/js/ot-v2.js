@@ -17,9 +17,9 @@
     var hero=document.getElementById('inicio');if(!hero)return;
     var section=document.createElement('section');
     section.id='prova';section.className='ot-proof-strip';section.setAttribute('aria-label','Projetos reais da Olegario Tech');
-    var keys=['acai','kl','adega','advocacia','ripamonti'];
+    var keys=window.OTCatalog.order.filter(function(key){return projects[key].type==='client';});
     var cases=keys.map(function(key){
-      var p=projects[key];
+      var raw=projects[key],p={};Object.keys(raw).forEach(function(field){p[field]=typeof raw[field]==='string'?String(raw[field]).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}):raw[field];});
       var rating=p.testimonial?'<span class="ot-proof-case__rating" aria-label="Avaliação de cinco estrelas no Google">★★★★★</span>':'';
       return '<a href="#projetos" data-proof-case="'+p.title+'" data-project="'+key+'" aria-label="Conhecer o case '+p.title+'"><div class="ot-proof-case__media"><img src="'+p.thumbnail+'" alt="" width="'+p.width+'" height="'+p.height+'" loading="lazy" decoding="async"></div><div class="ot-proof-case__copy"><span class="ot-proof-case__status">Projeto real '+rating+'</span><b>'+p.title+'</b><span class="ot-proof-case__segment">'+p.segment+'</span><span class="ot-proof-case__link" aria-hidden="true">Conhecer case ↗</span></div></a>';
     }).join('');

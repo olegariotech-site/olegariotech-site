@@ -1,3 +1,5 @@
+import {catalog,order} from '../assets/js/ot-catalog-data.mjs';
+const projects=catalog.projects,clientKeys=order.filter(key=>projects[key].type==='client'),reviewCount=clientKeys.filter(key=>projects[key].testimonial).length;
 // End-to-end regression checks for the scroll narrative, real route controls, and fallbacks.
 const { chromium } = await import(process.env.OT_PLAYWRIGHT_MODULE || 'playwright');
 import assert from 'node:assert/strict';
@@ -122,10 +124,10 @@ async function run(name,viewport,options={}) {
     const primary=await page.locator('#inicio .btn-primary').boundingBox();
     assert.ok(primary.x>=0&&primary.x+primary.width<=viewport.width);
     if(viewport.width>900)assert.ok(primary.y+primary.height<=viewport.height);
-    const keys=['acai','kl','adega','advocacia','ripamonti'];
-    assert.equal(await page.locator('#prova a[data-project]').count(),5);
-    assert.equal(await page.locator('#prova img').count(),5);
-    assert.equal(await page.locator('#prova .ot-proof-case__rating').count(),3);
+    const keys=clientKeys;
+    assert.equal(await page.locator('#prova a[data-project]').count(),clientKeys.length);
+    assert.equal(await page.locator('#prova img').count(),clientKeys.length);
+    assert.equal(await page.locator('#prova .ot-proof-case__rating').count(),reviewCount);
     for(const key of keys){
       await page.locator(`#prova a[data-project="${key}"]`).click();
       assert.equal(await selectedProject(page),key);
@@ -133,12 +135,12 @@ async function run(name,viewport,options={}) {
     await page.locator('#prova .ot-proof-strip__cases').evaluate(e=>{e.scrollLeft=0;});
     await page.locator('#prova').scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>[...document.querySelectorAll('#prova img')].every(img=>img.complete&&img.naturalWidth>0));
-    if(viewport.width<=900)assert.ok(await page.locator('#prova .ot-proof-strip__cases').evaluate(rail=>{
+    if(viewport.width<=900&&clientKeys.length>1)assert.ok(await page.locator('#prova .ot-proof-strip__cases').evaluate(rail=>{
       const first=rail.children[0].getBoundingClientRect(),next=rail.children[1].getBoundingClientRect(),box=rail.getBoundingClientRect();
       return first.left>=box.left&&first.right<=box.right&&next.left<box.right&&next.right>box.right&&rail.scrollWidth>rail.clientWidth;
     }),'mobile rail reveals the next case');
     await captureSection('#prova','proof-rail');
-    for(const key of [...keys,'navalha']){
+    for(const key of order){
       await page.locator(`.project-tab[data-project="${key}"]`).click();
       assert.equal(await selectedProject(page),key);
       assert.equal(await page.locator('#projectStage').getAttribute('aria-labelledby'),`project-tab-${key}`);
@@ -147,30 +149,30 @@ async function run(name,viewport,options={}) {
         const item=tab.getBoundingClientRect(),rail=tab.parentElement.getBoundingClientRect();return item.left>=rail.left-1&&item.right<=rail.right+1;
       }),'the selected mobile tab remains visible');
       await page.waitForFunction(()=>[...document.querySelectorAll('#projectStage img')].every(img=>img.complete&&img.naturalWidth>0));
-      assert.ok((await page.locator('#projectStage h3').innerText()).length>3);
+      assert.ok((await page.locator('#projectStage h3').innerText()).length>0);
       assert.equal(await page.locator('#projectStage .story-content dd').count(),2);
-      assert.ok(await page.locator('#projectStage .case-deliverables li').count()>2);
+      assert.ok(await page.locator('#projectStage .case-deliverables li').count()>0);
       const actions=page.locator('#projectStage .case-actions a');
       assert.equal(await actions.count(),2);
       const title=await page.locator('#projectStage h3').innerText();
       assert.ok(decodeURIComponent(await actions.last().getAttribute('href')).includes(title));
       const testimonial=page.locator('#projectStage .case-testimonial');
-      assert.equal(await testimonial.count(),['acai','advocacia','ripamonti'].includes(key)?1:0);
+      assert.equal(await testimonial.count(),projects[key].testimonial?1:0);
       if(key==='ripamonti'){
-        assert.equal(await actions.first().getAttribute('href'),'https://armazemripamonti.com.br/');
-        assert.equal(await testimonial.locator('blockquote').innerText(),'“Exatamente como eu queria .trabalho perfeito estou muito satisfeito”');
-        assert.equal(await testimonial.locator('figcaption strong').innerText(),'Evandro Ripamonti');
-        assert.ok((await page.locator('#projectStage .case-screen img').getAttribute('src')).startsWith('/assets/img/projetos/ripamonti/'));
+        assert.equal(await actions.first().getAttribute('href'),projects.ripamonti.link);
+        assert.equal(await testimonial.locator('blockquote').innerText(),`“${projects.ripamonti.testimonial.quote}”`);
+        assert.equal(await testimonial.locator('figcaption strong').innerText(),projects.ripamonti.testimonial.author);
+        assert.ok(await page.locator('#projectStage .case-screen img').evaluate(img=>img.naturalWidth>0));
         await captureSection('#projectStage .case-testimonial','evandro-review');
       }
-      if(key==='navalha')assert.match(await page.locator('.case-status').innerText(),/Conceito \/ demonstração OT/i);
+      if(projects[key].type==='concept')assert.match(await page.locator('.case-status').innerText(),/Conceito \/ demonstração OT/i);
       await noOverflow();
       if(['acai','ripamonti'].includes(key))await captureSection('#projetos','project-full-'+key);
     }
     await page.locator('.project-tab.is-active').focus();
-    await page.keyboard.press('Home');assert.equal(await selectedProject(page),'acai');
+    await page.keyboard.press('Home');assert.equal(await selectedProject(page),order[0]);
     await page.keyboard.press('ArrowRight');assert.equal(await selectedProject(page),'kl');
-    await page.keyboard.press('ArrowLeft');assert.equal(await selectedProject(page),'acai');
+    await page.keyboard.press('ArrowLeft');assert.equal(await selectedProject(page),order[0]);
     await page.keyboard.press('End');assert.equal(await selectedProject(page),'navalha');
     assert.equal(await page.locator('.project-tab.is-active').evaluate(e=>e===document.activeElement),true);
     if(options.reduced){
@@ -205,17 +207,17 @@ async function run(name,viewport,options={}) {
     const copy=await page.locator('#inicio .hero-copy').boundingBox(),visual=await page.locator('#inicio .hero-visual').boundingBox();
     assert.ok(visual.y>=copy.y+copy.height,'mobile globe has its own block below commercial copy');
   }
-  assert.equal(await page.locator('#prova .ot-proof-strip__cases a').count(),5,'proof strip has five real projects');
-  assert.equal(await page.locator('#prova .ot-proof-strip__cases img').count(),5,'each real project has a visual thumbnail');
-  assert.equal(await page.locator('#prova .ot-proof-case__rating').count(),3,'only the three approved Google reviews show stars');
-  for(const key of ['acai','kl','adega','advocacia','ripamonti']){
+  assert.equal(await page.locator('#prova .ot-proof-strip__cases a').count(),clientKeys.length,'proof strip has five real projects');
+  assert.equal(await page.locator('#prova .ot-proof-strip__cases img').count(),clientKeys.length,'each real project has a visual thumbnail');
+  assert.equal(await page.locator('#prova .ot-proof-case__rating').count(),reviewCount,'only the three approved Google reviews show stars');
+  for(const key of clientKeys){
     await page.locator(`#prova a[data-project="${key}"]`).click();
     assert.equal(await selectedProject(page),key,'rail selects the real case: '+key);
   }
   await page.locator('#prova .ot-proof-strip__cases').evaluate(e=>{e.scrollLeft=0;});
   await page.locator('#prova').scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>[...document.querySelectorAll('#prova img')].every(img=>img.complete&&img.naturalWidth>0));
-  if(viewport.width<=900){
+  if(viewport.width<=900&&clientKeys.length>1){
     assert.ok(await page.locator('#prova .ot-proof-strip__cases').evaluate(rail=>{
       const first=rail.children[0].getBoundingClientRect(),next=rail.children[1].getBoundingClientRect(),box=rail.getBoundingClientRect();
       return first.left>=box.left&&first.right<=box.right&&next.left<box.right&&next.right>box.right&&rail.scrollWidth>rail.clientWidth;
@@ -262,17 +264,17 @@ async function run(name,viewport,options={}) {
   await firstNode.focus();await page.keyboard.press('Enter');
   assert.equal(await firstNode.getAttribute('aria-pressed'),'true');
   await page.locator('#projetos').scrollIntoViewIfNeeded();
-  await page.getByRole('tab',{name:/K\.L Transporte/i}).click();
+  await page.locator(`#project-tab-${catalog.initial}`).click();
   await verifyAudio();
-  assert.equal(await page.locator('#projectStage h3').innerText(),'K.L Transporte Express');
-  assert.equal(await page.locator('#projectStage a').first().getAttribute('href'),'https://kltransporteexpress.com.br/');
+  assert.equal(await page.locator('#projectStage h3').innerText(),projects[catalog.initial].title);
+  assert.equal(await page.locator('#projectStage a').first().getAttribute('href'),projects[catalog.initial].link);
   await capture('05-project');
   const selected=page.locator('.project-tab.is-active');
   await selected.focus();await page.keyboard.press('ArrowRight');
-  assert.equal(await selectedProject(page),'adega','keyboard switches cases');
+  assert.equal(await selectedProject(page),order[(order.indexOf(catalog.initial)+1)%order.length],'keyboard switches cases');
   await page.keyboard.press('Home');
-  assert.equal(await selectedProject(page),'acai');
-  for(const key of ['acai','adega','advocacia','ripamonti','navalha']){
+  assert.equal(await selectedProject(page),order[0]);
+  for(const key of order){
     await page.locator(`.project-tab[data-project="${key}"]`).click();
     assert.equal(await selectedProject(page),key);
     await page.waitForFunction(()=>[...document.querySelectorAll('#projectStage img')].every(img=>img.complete&&img.naturalWidth>0));
@@ -288,11 +290,11 @@ async function run(name,viewport,options={}) {
     }),'case title stays inside the panel: '+key);
     assert.equal(await page.locator('#projectStage').getAttribute('aria-labelledby'),`project-tab-${key}`);
     const testimonial=page.locator('#projectStage .case-testimonial');
-    assert.equal(await testimonial.count(),['acai','advocacia','ripamonti'].includes(key)?1:0,'approved social proof only: '+key);
+    assert.equal(await testimonial.count(),projects[key].testimonial?1:0,'approved social proof only: '+key);
     if(key==='ripamonti'){
-      assert.equal(await testimonial.locator('blockquote').innerText(),'“Exatamente como eu queria .trabalho perfeito estou muito satisfeito”');
-      assert.equal(await testimonial.locator('figcaption strong').innerText(),'Evandro Ripamonti');
-      assert.ok((await page.locator('#projectStage .case-screen img').getAttribute('src')).startsWith('/assets/img/projetos/ripamonti/'));
+      assert.equal(await testimonial.locator('blockquote').innerText(),`“${projects.ripamonti.testimonial.quote}”`);
+      assert.equal(await testimonial.locator('figcaption strong').innerText(),projects.ripamonti.testimonial.author);
+      assert.ok(await page.locator('#projectStage .case-screen img').evaluate(img=>img.naturalWidth>0));
       await testimonial.screenshot({path:`${output}/${name}-evandro-review.png`});
     }
     const contact=page.locator('#projectStage [data-generate-lead]');

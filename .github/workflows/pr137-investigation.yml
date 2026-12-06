@@ -1,12 +1,8 @@
 name: OT PR 137 same-runner investigation
+# Historical incident diagnostics remain available on demand.
+# Current qualification runs in the catalog, home, privacy and security workflows.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'assets/js/**'
-      - 'scripts/**'
-      - 'docs/reviews/pre-ads-134/**'
-      - '.github/workflows/**'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

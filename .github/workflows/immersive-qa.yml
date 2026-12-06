@@ -2,6 +2,9 @@ name: Immersive home QA
 on:
   pull_request:
     paths:
+      - 'data/**'
+      - 'scripts/*catalog*.mjs'
+      - 'assets/js/ot-catalog-data.mjs'
       - 'index.html'
       - 'assets/css/ot-*.css'
       - 'assets/js/ot-*.js'
