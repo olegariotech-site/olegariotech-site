@@ -44,8 +44,9 @@ jobs:
       - name: Prove surface motion, fallback, 4 GiB budget and resume
         env:
           OT_QA_ENGINES: ${{ matrix.engine }}
-          # Keep the original recording and thresholds; profiles now have isolated browsers.
-          OT_EARTH_VIDEO: '1'
+          # Isolate profiles and exclude encoder load from surface qualification.
+          # Preserve the original 10.5 s samples, all motion assertions and PNG evidence.
+          OT_EARTH_VIDEO: '0'
           OT_EARTH_OUTPUT: /tmp/ot-v261-earth
         run: |
           mkdir -p "$OT_EARTH_OUTPUT"

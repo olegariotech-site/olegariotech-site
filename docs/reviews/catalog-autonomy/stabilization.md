@@ -41,3 +41,7 @@ A gravação original foi restaurada no gate obrigatório após constatar que su
 Run 47860953646, artifact 16080160607: CTA final aprovado nos três motores, larguras 360/390/430. A suíte principal aprovou sete larguras Chromium, sete Firefox e quatro WebKit, mas registrou page-crash em WebKit/1366 no estágio sweep, antes de cleanup. Não é timeout do destino do CTA, nem aprovação da suíte principal.
 
 A qualificação V3 passa a usar navegador frio por largura, mantendo os mesmos motores, dimensões, conteúdo, interações e asserções. Corrige o compartilhamento de processo nativo/GPU entre perfis mobile fechados e desktop. Qualificação obrigatória precisa confirmar o resultado no HEAD final; nenhum crash é ignorado ou convertido em aprovação.
+
+## Controle combinado de isolamento e gravação
+
+Run 47864475409: a instância isolada com gravação ainda falhou em Continuous surface frames; no mesmo runner, instâncias isoladas sem gravação passaram intermediate-4gb (10,756 fps), canvas-4gb (10,748 fps) e recuperação da textura. Os controles anteriores mostram que retirar vídeo sem isolamento também não basta. A qualificação final usa isolamento por navegador e remove apenas a carga do encoder, conservando a amostra longa de 10,5 s, todas as asserções numéricas e screenshots. Vídeos diagnósticos anteriores continuam nos artefatos; não qualificam a aplicação nem substituem qualquer critério.
