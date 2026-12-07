@@ -317,6 +317,141 @@
         "width": 768,
         "height": 533
       }
+    },
+    "almeida-mileski": {
+      "label": "Projeto real · escritório jurídico",
+      "title": "CK Almeida & Mileski Advocacia",
+      "text": "Site institucional desenvolvido para apresentar a sociedade, suas sócias, equipe e áreas de atuação em uma experiência editorial responsiva, com navegação clara e canais de atendimento.",
+      "challenge": "Dar presença digital própria à nova sociedade e organizar a apresentação institucional, equipe, áreas de atuação e canais de contato em uma experiência clara e profissional.",
+      "strategy": "Direção visual editorial + arquitetura multipágina + páginas específicas de atuação e equipe + SEO técnico + integração dos canais institucionais.",
+      "points": [
+        "Site institucional responsivo",
+        "Identidade visual editorial em café, dourado e marfim",
+        "Apresentação das sócias e equipe",
+        "Páginas específicas para áreas de atuação",
+        "SEO técnico, sitemap e dados estruturados",
+        "Integração de WhatsApp, telefone, localização e redes sociais"
+      ],
+      "link": "https://www.almeidaemileski.adv.br/",
+      "cta": "Ver projeto",
+      "thumbnail": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
+      "width": 420,
+      "height": 280,
+      "type": "client",
+      "category": "Advocacia · escritório jurídico",
+      "enabled": true,
+      "rank": 40,
+      "media": {
+        "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-desktop-v1.webp",
+        "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-mobile-v1.webp",
+        "width": 500,
+        "height": 347,
+        "mobileWidth": 260,
+        "mobileHeight": 564,
+        "brand": {
+          "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
+          "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
+          "width": 420,
+          "height": 280,
+          "mobileWidth": 420,
+          "mobileHeight": 280
+        },
+        "thumbnail": {
+          "src": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
+          "width": 420,
+          "height": 280
+        }
+      }
+    },
+    "ot-gastro-lab": {
+      "label": "Solução própria OT · Cardápio 3D/AR",
+      "title": "OT Gastro Lab",
+      "text": "Solução demonstrativa de cardápio digital que combina fotografia de produtos, visualização 3D e acesso à realidade aumentada em dispositivos compatíveis, com alternativas quando AR não está disponível.",
+      "challenge": "Apresentar produtos gastronômicos de forma mais visual e interativa sem depender de um único navegador ou de um único modo de visualização.",
+      "strategy": "Catálogo responsivo + visualizador 3D + modelos GLB/USDZ + encaminhamento nativo para Android Scene Viewer e iOS Quick Look + fallback universal.",
+      "points": [
+        "Catálogo demonstrativo com 15 produtos",
+        "Visualização 3D interativa",
+        "Modelos 3D nos formatos GLB e USDZ",
+        "Android Scene Viewer e iOS Quick Look quando compatíveis",
+        "Fallback de fotografia e visualização alternativa",
+        "Experiência mobile responsiva"
+      ],
+      "link": "https://olegariotech-site.github.io/ot-cardapio-3d/",
+      "cta": "Ver demonstração",
+      "thumbnail": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
+      "width": 420,
+      "height": 280,
+      "type": "solution",
+      "category": "Gastronomia · cardápio digital 3D e AR",
+      "enabled": true,
+      "rank": 0,
+      "media": {
+        "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-desktop-v1.webp",
+        "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-mobile-v1.webp",
+        "width": 520,
+        "height": 361,
+        "mobileWidth": 280,
+        "mobileHeight": 607,
+        "brand": {
+          "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
+          "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
+          "width": 420,
+          "height": 280,
+          "mobileWidth": 420,
+          "mobileHeight": 280
+        },
+        "thumbnail": {
+          "src": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
+          "width": 420,
+          "height": 280
+        }
+      }
+    },
+    "ot-sales-pro": {
+      "label": "Solução própria OT · Signature Automotive",
+      "title": "OT Sales Pro",
+      "text": "Perfil profissional demonstrativo para consultores automotivos, reunindo apresentação, trajetória, interesses de atendimento e recursos de compartilhamento em uma experiência premium.",
+      "challenge": "Transformar a presença digital dispersa do consultor em uma apresentação profissional própria, capaz de transmitir confiança e abrir conversas comerciais.",
+      "strategy": "Landing page responsiva + trajetória profissional + Smart Lead + cartão profissional vCard + Smart Share + canal B2B da OT.",
+      "points": [
+        "Perfil profissional com identidade personalizada",
+        "Trajetória e apresentação profissional",
+        "Smart Lead com seis interesses de atendimento",
+        "Cartão profissional com vCard 3.0",
+        "Smart Share com apresentação compartilhável",
+        "Canal B2B para contratar a solução pela OT"
+      ],
+      "link": "https://olegariotech-site.github.io/ot-sales-pro/",
+      "cta": "Ver demonstração",
+      "thumbnail": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
+      "width": 420,
+      "height": 280,
+      "type": "solution",
+      "category": "Vendas · identidade profissional automotiva",
+      "enabled": true,
+      "rank": 10,
+      "media": {
+        "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-desktop-v1.webp",
+        "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-mobile-v1.webp",
+        "width": 520,
+        "height": 361,
+        "mobileWidth": 280,
+        "mobileHeight": 607,
+        "brand": {
+          "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
+          "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
+          "width": 420,
+          "height": 280,
+          "mobileWidth": 420,
+          "mobileHeight": 280
+        },
+        "thumbnail": {
+          "src": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
+          "width": 420,
+          "height": 280
+        }
+      }
     }
   },
   "products": {

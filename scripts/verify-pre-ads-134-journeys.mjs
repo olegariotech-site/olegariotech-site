@@ -22,10 +22,36 @@ async function geometry(page){
  await page.waitForFunction(()=>['ot-v2-css','ot-mobile-v3-css','ot-footer-v4-css'].every(id=>{const link=document.getElementById(id);try{return Boolean(link?.sheet&&link.sheet.cssRules.length);}catch{return false;}}));
  await page.evaluate(()=>document.fonts.ready);
  if(await page.locator('body[data-page="home"]').count())await page.locator('footer[data-ot-footer-v4="1"]').waitFor();
- const final=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelector('h1')?.textContent,rects:[...document.querySelectorAll('h1,main h2,.hero-actions,.lc-hero,.ot-hero,.diagnostic-card,header,footer,.top-nav a')].map(x=>{const r=x.getBoundingClientRect();return {tag:x.tagName,id:x.id,cls:x.className,x:r.x,y:r.y,width:r.width,height:r.height}})}));
+  // Wait for both catalog-driven modules before measuring the home page.
+  // Their initialization is asynchronous relative to CSSOM and font readiness.
+  if(await page.locator('#projectStage').count()){
+   await page.waitForFunction(()=>document.querySelector('#projectStage')?.dataset.interactive==='true');
+   await page.waitForFunction(()=>document.querySelector('#solutionContent')?.dataset.solution==='presenca');
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  }
+ const final=await page.evaluate(()=>{
+  const regions=['projetos','prova'].map(id=>document.getElementById(id)).filter(Boolean);
+  const measure=x=>{const r=x.getBoundingClientRect();return {tag:x.tagName,id:x.id,cls:x.className,x:r.x,y:r.y,width:r.width,height:r.height,afterCatalogRegions:regions.filter(region=>!region.contains(x)&&(region.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)).map(region=>region.id)}};
+  return {width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelector('h1')?.textContent,catalogRegions:regions.map(measure),rects:[...document.querySelectorAll('h1,main h2,.hero-actions,.lc-hero,.ot-hero,.diagnostic-card,header,footer,.top-nav a')].map(measure)};
+ });
  const computedLayout=await page.evaluate(()=>({at:performance.now(),fonts:{status:document.fonts.status,faces:[...document.fonts].map(f=>({family:f.family,weight:f.weight,status:f.status}))},sheets:[...document.styleSheets].map(s=>({href:s.href,id:s.ownerNode.id,disabled:s.disabled,media:s.media.mediaText})),headOrder:[...document.head.children].filter(n=>n.tagName==='STYLE'||n.tagName==='LINK').map(n=>({tag:n.tagName,id:n.id,href:n.href||null})),elements:['h1','.hero-actions','#produtos','.ot-products-teaser__box','#produtos h2','footer'].map(selector=>{const e=document.querySelector(selector);if(!e)return {selector,missing:true};const s=getComputedStyle(e),r=e.getBoundingClientRect();return {selector,cls:e.className,rect:{x:r.x,y:r.y,width:r.width,height:r.height},style:Object.fromEntries(['font-family','font-size','line-height','padding','margin','display','transform'].map(k=>[k,s.getPropertyValue(k)]))};})}));
  return {...final,computedLayout,styleReadinessBefore,styleReadinessFinal:await page.evaluate(()=>['ot-v2-css','ot-mobile-v3-css','ot-footer-v4-css'].map(id=>({id,rules:document.getElementById(id).sheet.cssRules.length})))};
 }
+function compareGeometry(before,after,url){
+ // Only the two catalog-driven blocks may grow. Their measured height deltas
+ // affect following siblings, never preceding elements or their own children.
+ assert.deepEqual(before.catalogRegions.map(r=>r.id),after.catalogRegions.map(r=>r.id));
+ const deltas=new Map(before.catalogRegions.map((r,i)=>[r.id,after.catalogRegions[i].height-r.height]));
+ assert.equal(before.rects.length,after.rects.length);
+ const pairs=[...before.rects.map((r,i)=>[r,after.rects[i],false]),...before.catalogRegions.map((r,i)=>[r,after.catalogRegions[i],true])];
+ for(const [a,b,region] of pairs){
+  assert.deepEqual([a.tag,a.id,a.cls,a.afterCatalogRegions],[b.tag,b.id,b.cls,b.afterCatalogRegions]);
+  for(const axis of (region?['x','width']:['x','width','height']))assert.ok(Math.abs(a[axis]-b[axis])<=1,'No geometric redesign '+url+' '+axis);
+  const expectedY=a.y+a.afterCatalogRegions.reduce((sum,id)=>sum+deltas.get(id),0);
+  assert.ok(Math.abs(expectedY-b.y)<=1,'No geometric redesign outside approved catalog expansion '+url+' y');
+ }
+}
+
 try{
  browser=await launch();await mkdir(out,{recursive:true});
  for(const width of [390,1366])for(const city of ['valinhos','campinas'])for(const route of ['direct','footer','via-home','diagnostic-header']){
@@ -82,9 +108,7 @@ try{
   report.visualPending={url,width,before:pair[0],after:pair[1]};await save('journeys.json',report);
   assert.equal(pair[0].info.h1,pair[1].info.h1);
   assert.ok(pair[1].info.scroll<=width+2,'No horizontal overflow');
-  // Same content/font/layout, including all headings and commercial actions.
-  assert.equal(pair[0].info.rects.length,pair[1].info.rects.length);
-  for(let i=0;i<pair[0].info.rects.length;i++)for(const axis of ['x','y','width','height'])assert.ok(Math.abs(pair[0].info.rects[i][axis]-pair[1].info.rects[i][axis])<=1,'No geometric redesign '+url+' '+axis);
+  compareGeometry(pair[0].info,pair[1].info,url);
   report.visual.push({url,width,status:'PASS',before:pair[0],after:pair[1]});delete report.visualPending;await save('journeys.json',report);
  }
  report.status='PASS';console.log(JSON.stringify({status:'PASS',engine,journeys:report.journeys.length,accessibility:report.accessibility.length,visual:report.visual.length}));
