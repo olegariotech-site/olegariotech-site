@@ -117,7 +117,7 @@ async function run(name,viewport,options={}) {
       await page.locator(selector).scrollIntoViewIfNeeded();
       await page.waitForTimeout(260);
       await noOverflow();
-      await page.locator(selector).screenshot({path:`${output}/${name}-${file}.png`,style:screenshotStyle});
+      await page.locator(selector).screenshot({path:`${output}/${name}-${file}.png`,style:screenshotStyle,animations:'disabled'});
     };
     await noOverflow();
     await verifyAudio();
