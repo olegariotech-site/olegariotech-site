@@ -61,6 +61,17 @@ jobs:
         run: |
           git worktree add --detach "$OT_V3_BEFORE_DIR" d89b56b546d1ec26e3ea4232b8e9eef642e2a810
           node scripts/verify-premium-v3-final.mjs
+      - name: Diagnose WebKit 1366 with the Gate B engine after a failed qualification
+        if: ${{ failure() }}
+        env:
+          OT_QA_ENGINES: webkit
+          OT_COMMERCIAL_ENGINE: webkit
+          OT_QA_WIDTHS: '1366'
+          OT_QA_OUTPUT: /tmp/ot-premium-v3-qa/gate-b-engine-control
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1 @axe-core/playwright@4.10.2
+          npx playwright install --with-deps chromium webkit
+          node scripts/verify-premium-v3.mjs
       - name: Upload review evidence
         if: always()
         uses: actions/upload-artifact@v4

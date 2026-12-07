@@ -45,3 +45,7 @@ A qualificação V3 passa a usar navegador frio por largura, mantendo os mesmos 
 ## Controle combinado de isolamento e gravação
 
 Run 47864475409: a instância isolada com gravação ainda falhou em Continuous surface frames; no mesmo runner, instâncias isoladas sem gravação passaram intermediate-4gb (10,756 fps), canvas-4gb (10,748 fps) e recuperação da textura. Os controles anteriores mostram que retirar vídeo sem isolamento também não basta. A qualificação final usa isolamento por navegador e remove apenas a carga do encoder, conservando a amostra longa de 10,5 s, todas as asserções numéricas e screenshots. Vídeos diagnósticos anteriores continuam nos artefatos; não qualificam a aplicação nem substituem qualquer critério.
+
+## Controle do motor nativo da V3
+
+Run 47866260743 repetiu o page-crash no sweep, apesar do navegador frio por largura. Logo, o isolamento não comprova resolução do crash e não há GO V3. O timeout do CTA permaneceu corrigido nos três motores. Foi acrescentado controle pós-falha restrito a WebKit/1366, executando a mesma suíte e os mesmos limites com Playwright 1.62.1, versão já usada no Gate B. A qualificação original 1.56.1 permanece obrigatória e sua falha não é suprimida; esse controle serve apenas para distinguir o motor do comportamento da aplicação.
