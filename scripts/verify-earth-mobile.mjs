@@ -81,7 +81,8 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium,webkit').split(','
   else{
    await p.waitForFunction(()=>['webgl','canvas2d'].includes(document.querySelector('#earthJourney').dataset.renderer));if(profile.canvas)assert.equal((await snapshot(p)).renderer,'canvas2d');
    await hook(p);await p.screenshot({path:out+'/'+engine+'-'+profile.name+'-t0.png'});
-   evidence=await motion(p,video?10500:2300);await p.screenshot({path:out+'/'+engine+'-'+profile.name+'-t1.png'});if(profile.canvas)assert.equal(evidence.last.sourceSize,256,'Mobile fallback retains detail with bounded cached frames');
+   // Keep the original long surface sample independently of optional video encoding.
+   evidence=await motion(p,['intermediate-4gb','canvas-4gb'].includes(profile.name)?10500:2300);await p.screenshot({path:out+'/'+engine+'-'+profile.name+'-t1.png'});if(profile.canvas)assert.equal(evidence.last.sourceSize,256,'Mobile fallback retains detail with bounded cached frames');
    assert.ok(evidence.last.cls<.1,'No material CLS');
    if(profile.name==='intermediate-4gb'||profile.name==='canvas-4gb'||profile.hidden){
     await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});await p.waitForTimeout(300);const a=await snapshot(p);await p.waitForTimeout(500);assert.equal(paints(await snapshot(p)),paints(a),'Background suspends Earth');

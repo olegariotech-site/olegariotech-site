@@ -44,7 +44,9 @@ jobs:
       - name: Prove surface motion, fallback, 4 GiB budget and resume
         env:
           OT_QA_ENGINES: ${{ matrix.engine }}
-          OT_EARTH_VIDEO: '1'
+          # Native video encoding depressed WebKit frame submission on this runner.
+          # Qualify unchanged motion assertions with the same 10.5 s sample and PNG proof.
+          OT_EARTH_VIDEO: '0'
           OT_EARTH_OUTPUT: /tmp/ot-v261-earth
         run: |
           mkdir -p "$OT_EARTH_OUTPUT"

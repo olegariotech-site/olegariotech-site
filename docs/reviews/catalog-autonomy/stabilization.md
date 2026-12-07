@@ -1,0 +1,23 @@
+# Estabilização — PR #143
+
+Base da investigação: 5d6d30573f81d7a6403204d38ac86ced89bcd1ab. Nenhum dado de catálogo ou arquivo público foi alterado nesta etapa.
+
+## Rotação WebKit
+
+Artefato original: run 47718864019, artifact 16017000225. O carregamento WebGL passou, a recuperação de textura para Canvas2D passou; a falha ocorreu depois na continuação WebGL entre seções: três quadros em 1,116 s. O erro não era uma prova de falha do fallback Canvas2D.
+
+Controle no mesmo runner, run 47853624619, job 146748587485: a qualificação com vídeo falhou novamente; sem vídeo, os perfis intermediate-4gb e canvas-4gb passaram as asserções originais (10,827 e 10,363 fps). O custo da captura afeta a medição.
+
+Correção de instrumentação: desabilitar codificação opcional de vídeo na qualificação; manter screenshots e todas as asserções de quadros, ângulo, pixels, geometria, consentimento e desempenho. A amostra longa de 10,5 s dos dois perfis é preservada independentemente do vídeo. Não há redução de limite ou supressão de erro.
+
+## CTA V3
+
+Artefato original: run 47718864089, artifact 16016937601. O href estava correto (/diagnostico-digital/?origem=home), o hit test inicial passou, mas não ocorreu navegação após o clique WebKit/after/360. Não há registro de pedido de navegação nessa tentativa. Ainda não é possível distinguir entrega incorreta do clique e comportamento da aplicação.
+
+Instrumentação adicionada sem alterar o clique: alvo, coordenadas e defaultPrevented dos eventos pointerdown/pointerup/click, além de hit target e retângulo imediatamente antes da ação. As asserções de navegação e os timeouts permanecem intactos.
+
+## Preservação e liberação
+
+Catálogo, seis projetos, quatro produtos, identidade, Analytics, consentimento, SEO, main e PRs independentes preservados. Sem merge ou publicação. GO depende dos resultados do HEAD final e da resolução do CTA; controles diagnósticos nunca substituem gates obrigatórios.
+
+Plano editorial em editorial-next.md; nenhum novo item cadastrado.
