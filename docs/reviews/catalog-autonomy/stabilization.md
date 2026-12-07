@@ -21,3 +21,9 @@ Instrumentação adicionada sem alterar o clique: alvo, coordenadas e defaultPre
 Catálogo, seis projetos, quatro produtos, identidade, Analytics, consentimento, SEO, main e PRs independentes preservados. Sem merge ou publicação. GO depende dos resultados do HEAD final e da resolução do CTA; controles diagnósticos nunca substituem gates obrigatórios.
 
 Plano editorial em editorial-next.md; nenhum novo item cadastrado.
+
+## Causa comprovada do CTA
+
+Artefato 16076356231, run 47854772779: WebKit/after/390, pointerdown no CTA do diagnóstico e pointerup no botão Ver projetos reais, ambos em (195,481). O click resultante não pertencia ao link; não houve cancelamento pelo Analytics/atribuição. A sequência de foco/Escape e fechamento do painel deixou rolagem em curso durante a ação.
+
+Correção no teste: cancelar a rolagem gerada pela preparação, posicionar o CTA com scroll instantâneo e exigir quatro frames consecutivos de geometria/scroll estáveis antes do clique físico normal. Sem force, dispatchEvent, navegação programática ou troca do destino; a mesma asserção de navegação e timeout de 30 s permanecem.

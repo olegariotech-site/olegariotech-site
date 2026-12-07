@@ -39,6 +39,16 @@ for(const engine of (process.env.OT_QA_ENGINES||'chromium,webkit,firefox').split
    await p.keyboard.press('Escape');assert.equal(await p.locator('[data-consent-customize]').getAttribute('aria-expanded'),'false');assert.equal(await p.evaluate(()=>localStorage.getItem('ot_consent_preferences_v2')),null,'Escape is not consent');
    // Conversion remains usable without accepting or rejecting cookies.
    active.stage='diagnostic-cta-click';active.events.push({type:'before-cta',epoch:Date.now(),url:p.url(),href:await p.locator('#inicio .btn-primary').getAttribute('href')});
+   // Escape restores focus while the collapsing preference panel can leave native
+   // smooth scrolling in flight. Settle that test-generated scroll before pointer input.
+   await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:scrollY,behavior:'instant'});});
+   await p.locator('#inicio .btn-primary').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await p.locator('#inicio .btn-primary').evaluate(el=>new Promise((resolve,reject)=>{
+    let previous='',stable=0,frames=0;
+    function check(){const r=el.getBoundingClientRect(),key=[r.x,r.y,r.width,r.height,scrollY].join(',');stable=key===previous?stable+1:0;previous=key;
+     if(stable>=4)return resolve();if(++frames>=120)return reject(Error('CTA did not stabilize before native click'));requestAnimationFrame(check);}
+    requestAnimationFrame(check);
+   }));
    active.events.push({type:'cta-hit-target',epoch:Date.now(),...(await p.locator('#inicio .btn-primary').evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{rect:r.toJSON(),hit:hit?.outerHTML.slice(0,900),href:el.href,scrollY};}))});
    await p.locator('#inicio .btn-primary').click();active.stage='diagnostic-navigation';active.events.push({type:'after-cta',epoch:Date.now(),url:p.url()});await p.waitForURL('**/diagnostico-digital/**');assert.match(await p.title(),/Diagnóstico/i);assert.deepEqual(tags,[],'visiting diagnosis does not authorize tags');active.stage='return-home';
    await p.goto(urls.after,{waitUntil:'networkidle'});await p.locator('#otConsent.is-visible').waitFor();await p.locator('[data-consent-reject]').click();await p.locator('#otConsent').waitFor({state:'hidden'});
