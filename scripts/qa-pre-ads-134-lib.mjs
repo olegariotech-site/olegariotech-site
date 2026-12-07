@@ -87,7 +87,7 @@ export async function answer(page){
    selected.waitFor({state:'attached',timeout:2500}).then(()=> 'selected').catch(()=>null),
    next.waitFor({state:'attached',timeout:2500}).then(()=> 'advanced').catch(()=>null)
   ]);
-  await option.scrollIntoViewIfNeeded();
+  await option.evaluate(el=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:scrollY,behavior:'instant'});el.scrollIntoView({block:'center',behavior:'instant'});});
   let hit=await hitTest();
   if(!hit.ok){
    const output=process.env.OT_137_CONSENT_OUTPUT||process.env.OT_134_OUTPUT||'/tmp',shot=output+'/hit-test-step-'+i+'-'+Date.now()+'.png';
@@ -97,7 +97,7 @@ export async function answer(page){
   await option.click({timeout:10000});
   let response=await waitForResponse();
   if(!response&&await page.locator('.step.active').getAttribute('data-step')===String(i)){
-   await option.scrollIntoViewIfNeeded();
+   await option.evaluate(el=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:scrollY,behavior:'instant'});el.scrollIntoView({block:'center',behavior:'instant'});});
    hit=await hitTest();
    if(!hit.ok){
     const output=process.env.OT_137_CONSENT_OUTPUT||process.env.OT_134_OUTPUT||'/tmp',shot=output+'/hit-test-retry-step-'+i+'-'+Date.now()+'.png';

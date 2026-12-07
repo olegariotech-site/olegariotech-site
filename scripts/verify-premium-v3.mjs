@@ -125,7 +125,7 @@ try{
     if(featuredOrder.length){await page.locator(`[data-featured-project=${featuredOrder[0]}]`).focus();await page.keyboard.press('Enter');await selected(page,featuredOrder[0]);assert.equal(await page.locator('#projectStage').evaluate(el=>el===document.activeElement),true);
     const featureRect=await page.locator('#projectStage').boundingBox();const headerBottom=await page.locator(width<=900?'.mobile-header':'.topbar').evaluate(e=>e.getBoundingClientRect().bottom);assert.ok(featureRect.y>=headerBottom-2,`stage focus below fixed header: ${JSON.stringify({width,featureRect,headerBottom,scroll:await page.evaluate(()=>({y:scrollY,padding:getComputedStyle(document.documentElement).scrollPaddingTop,margin:getComputedStyle(document.querySelector('#projectStage')).scrollMarginTop}))})}`);}
     for(const key of order){
-     activeProbe.mark('project-tab');await page.locator(`#project-tab-${key}`).click();await selected(page,key);assert.equal(await page.locator('#projectStage h3').innerText(),projects[key].title);
+     activeProbe.mark('project-tab');await page.locator(`#project-tab-${key}`).evaluate(el=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:scrollY,behavior:'instant'});el.scrollIntoView({block:'center',behavior:'instant'});});await page.locator(`#project-tab-${key}`).click();await selected(page,key);assert.equal(await page.locator('#projectStage h3').innerText(),projects[key].title);
      assert.equal(await page.locator(`#project-tab-${key}`).getAttribute('aria-selected'),'true');
      if(projects[key].testimonial){assert.equal(await page.locator('.case-testimonial blockquote').innerText(),`“${projects[key].testimonial.quote}”`);}
     }

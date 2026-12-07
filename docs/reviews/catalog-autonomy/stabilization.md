@@ -27,3 +27,11 @@ Plano editorial em editorial-next.md; nenhum novo item cadastrado.
 Artefato 16076356231, run 47854772779: WebKit/after/390, pointerdown no CTA do diagnóstico e pointerup no botão Ver projetos reais, ambos em (195,481). O click resultante não pertencia ao link; não houve cancelamento pelo Analytics/atribuição. A sequência de foco/Escape e fechamento do painel deixou rolagem em curso durante a ação.
 
 Correção no teste: cancelar a rolagem gerada pela preparação, posicionar o CTA com scroll instantâneo e exigir quatro frames consecutivos de geometria/scroll estáveis antes do clique físico normal. Sem force, dispatchEvent, navegação programática ou troca do destino; a mesma asserção de navegação e timeout de 30 s permanecem.
+
+## Refinamento após nova qualificação
+
+Run 47857131806 repetiu a falha sem gravação: logo, vídeo não é causa suficiente. A falha aparece no perfil após o cenário high com perda forçada de contexto; o controle em navegador novo passa WebGL, Canvas2D e recuperação da textura. A qualificação passa a isolar cada perfil em um navegador novo, conservando integralmente cenários, asserções, duração e screenshots. É uma correção de isolamento do teste, a confirmar no novo HEAD, sem alteração no renderer público.
+
+Run 47857131865/Firefox: hit test detectou a opção da etapa 4 em y=48 sob o cabeçalho fixo; o scroll nearest de preparação não respeitou a obstrução. A preparação usa scroll instantâneo centralizado antes do hit test e do clique físico. Os seletores, a verificação de alvo desobstruído e os critérios de resposta permanecem. A seleção de tabs V3 também cancela a rolagem da preparação e centraliza o alvo antes do clique nativo; nenhuma asserção é removida.
+
+A gravação original foi restaurada no gate obrigatório após constatar que sua retirada isolada não resolvia a falha. A correção candidata final é isolamento por navegador; vídeos, screenshots e asserções originais continuam exigidos. O controle sem vídeo permanece exclusivamente diagnóstico, sem substituir a qualificação.
