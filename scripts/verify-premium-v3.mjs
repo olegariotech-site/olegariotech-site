@@ -108,6 +108,13 @@ try{
   browser.on('disconnected',()=>processEvents.push({event:'browser-disconnected',expected:expectedClose,at:new Date().toISOString()}));
   try{
    for(const width of (process.env.OT_QA_WIDTHS||'360,390,430,768,1366,1440,1920').split(',').map(Number)){
+    // Each viewport is a cold browser profile: closed mobile GPU contexts must not
+    // contaminate the later desktop sweep in the same native WebKit process.
+    if(runs.length){
+     expectedClose=true;await browser.close();
+     browser=await pw[name].launch(name==='chromium'?{executablePath:process.env.OT_CHROME_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+     expectedClose=false;browser.on('disconnected',()=>processEvents.push({event:'browser-disconnected',expected:expectedClose,at:new Date().toISOString()}));
+    }
     const height=width<768?844:width===768?1024:900;const context=await browser.newContext({viewport:{width,height},hasTouch:width<=768,isMobile:name!=='firefox'&&width<768});await transport(context);const page=await context.newPage();
     activeProbe=v3Probe(page,report,name,width,output);
     page.on('crash',()=>processEvents.push({event:'page-crash',width,expectedClose,stage:activeProbe?.stage(),at:new Date().toISOString()}));

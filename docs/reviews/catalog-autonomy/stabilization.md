@@ -35,3 +35,9 @@ Run 47857131806 repetiu a falha sem gravação: logo, vídeo não é causa sufic
 Run 47857131865/Firefox: hit test detectou a opção da etapa 4 em y=48 sob o cabeçalho fixo; o scroll nearest de preparação não respeitou a obstrução. A preparação usa scroll instantâneo centralizado antes do hit test e do clique físico. Os seletores, a verificação de alvo desobstruído e os critérios de resposta permanecem. A seleção de tabs V3 também cancela a rolagem da preparação e centraliza o alvo antes do clique nativo; nenhuma asserção é removida.
 
 A gravação original foi restaurada no gate obrigatório após constatar que sua retirada isolada não resolvia a falha. A correção candidata final é isolamento por navegador; vídeos, screenshots e asserções originais continuam exigidos. O controle sem vídeo permanece exclusivamente diagnóstico, sem substituir a qualificação.
+
+## V3 — crash nativo remanescente
+
+Run 47860953646, artifact 16080160607: CTA final aprovado nos três motores, larguras 360/390/430. A suíte principal aprovou sete larguras Chromium, sete Firefox e quatro WebKit, mas registrou page-crash em WebKit/1366 no estágio sweep, antes de cleanup. Não é timeout do destino do CTA, nem aprovação da suíte principal.
+
+A qualificação V3 passa a usar navegador frio por largura, mantendo os mesmos motores, dimensões, conteúdo, interações e asserções. Corrige o compartilhamento de processo nativo/GPU entre perfis mobile fechados e desktop. Qualificação obrigatória precisa confirmar o resultado no HEAD final; nenhum crash é ignorado ou convertido em aprovação.
