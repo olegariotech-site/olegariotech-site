@@ -1,25 +1,28 @@
-// Shared markup for the home build and runtime. Editorial content stays in index.html projects.
+// The browser reuses the generated inline record; Node QA loads the compiled fixture.
+const catalog=typeof document==='undefined'?(await import('./ot-catalog-data.mjs')).catalog:window.OTCatalog;
+const {media,order,featuredOrder}=catalog;
+export {media,order,featuredOrder};
+// Shared markup for the home build and runtime. Editorial content comes from data/catalog.json.
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-export const order=['acai','kl','adega','advocacia','ripamonti','navalha'];
 // Featured proof reuses the same approved catalog; no second editorial dataset.
-export const featuredOrder=['acai','advocacia','ripamonti'];
-export function renderFeatured(projects){
-  return `<div class="featured-projects" aria-label="Três projetos reais em destaque">${featuredOrder.map(key=>{
+export function renderFeatured(projects,keys=featuredOrder){
+  if(!keys.length)return '';
+  return `<div class="featured-projects" aria-label="Projetos em destaque">${keys.map(key=>{
     const p=projects[key],review=p.testimonial;
     return `<article class="featured-project" aria-labelledby="featured-${key}">
-      <div class="featured-project__visual"><img src="/assets/img/projetos/featured-v3/${key}.webp" alt="" width="768" height="533" loading="lazy" decoding="async" fetchpriority="low"></div>
-      <div class="featured-project__body"><span class="featured-project__status">Projeto real · ${escapeHTML(p.segment)}</span><h3 id="featured-${key}">${escapeHTML(p.title)}</h3>
-      <figure class="featured-project__review"><blockquote>“${escapeHTML(review.quote)}”</blockquote><figcaption><strong>${escapeHTML(review.author)}</strong><a href="${escapeHTML(review.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ver listagem geral de avaliações da Olegario Tech no Google — ${escapeHTML(review.author)}">Avaliações da OT no Google ↗</a></figcaption></figure>
+      <div class="featured-project__visual"><img src="${escapeHTML(p.featuredImage.src)}" alt="" width="${p.featuredImage.width}" height="${p.featuredImage.height}" loading="lazy" decoding="async" fetchpriority="low"></div>
+      <div class="featured-project__body"><span class="featured-project__status">${p.type==='solution'?'Solução OT':'Projeto real'} · ${escapeHTML(p.category)}</span><h3 id="featured-${key}">${escapeHTML(p.title)}</h3>
+      ${review?`<figure class="featured-project__review"><blockquote>“${escapeHTML(review.quote)}”</blockquote><figcaption><strong>${escapeHTML(review.author)}</strong><a href="${escapeHTML(review.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ver listagem geral de avaliações da Olegario Tech no Google — ${escapeHTML(review.author)}">Avaliações da OT no Google ↗</a></figcaption></figure>`:''}
       <a class="featured-project__open" data-featured-project="${key}" href="${escapeHTML(p.link)}" target="_blank" rel="noopener noreferrer">Ver projeto <span aria-hidden="true">↗</span></a></div>
     </article>`;
   }).join('')}</div>`;
 }
 export function renderTab(key,p,initial,asset){
   const thumb=asset.thumbnail;
-  return `<button type="button" class="case-tab project-tab" id="project-tab-${key}" role="tab" aria-controls="projectStage" aria-selected="${key===initial}" tabindex="${key===initial?0:-1}" data-project="${key}"><img src="${escapeHTML(thumb.src)}" alt="" width="${thumb.width}" height="${thumb.height}" loading="lazy" decoding="async"><span><strong>${escapeHTML(p.title)}</strong><small>${key==='navalha'?'Conceito / demonstração':escapeHTML(p.segment)}</small></span></button>`;
+  return `<button type="button" class="case-tab project-tab" id="project-tab-${key}" role="tab" aria-controls="projectStage" aria-selected="${key===initial}" tabindex="${key===initial?0:-1}" data-project="${key}"><img src="${escapeHTML(thumb.src)}" alt="" width="${thumb.width}" height="${thumb.height}" loading="lazy" decoding="async"><span><strong>${escapeHTML(p.title)}</strong><small>${p.type==='concept'?'Conceito / demonstração':escapeHTML(p.segment)}</small></span></button>`;
 }
 export function renderMedia(key,p,asset,kind='website',view='auto'){
-  const brand=kind==='brand'||key==='navalha';
+  const brand=kind==='brand'||p.type==='concept';
   const desktop=brand?asset.brand.desktop:asset.desktop;
   const mobile=brand?asset.brand.mobile:asset.mobile;
   const dimensions=brand?asset.brand:asset;
@@ -27,20 +30,20 @@ export function renderMedia(key,p,asset,kind='website',view='auto'){
   const src=useMobile?mobile:desktop;
   const width=useMobile?dimensions.mobileWidth:dimensions.width;
   const height=useMobile?dimensions.mobileHeight:dimensions.height;
-  const alt=brand?`${p.title} — ${key==='navalha'?'visual aprovado do conceito OT, não um cliente real':'capa de identidade aprovada'}`:`${p.title} — captura fiel do site publicado em ${view==='mobile'?'celular':'desktop ou celular conforme a tela'}`;
+  const alt=p.type==='solution'?`${p.title} — apresentação da solução OT`:brand?`${p.title} — ${p.type==='concept'?'visual aprovado do conceito OT, não um cliente real':'capa de identidade aprovada'}`:`${p.title} — captura fiel do site publicado em ${view==='mobile'?'celular':'desktop ou celular conforme a tela'}`;
   const domain=new URL(p.link).hostname;
   return `<div class="case-screen ${brand?'case-screen--brand':''} ${useMobile?'case-screen--mobile':''}" data-kind="${brand?'brand':'website'}" data-view="${view}">
-    ${brand?`<div class="screen-chrome"><span>${key==='navalha'?'CONCEITO / DEMONSTRAÇÃO OT':'IDENTIDADE DO PROJETO'}</span></div>`:`<div class="screen-chrome"><span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${escapeHTML(domain)}</span><span class="chrome-safe" aria-hidden="true">↗</span></div>`}
+    ${brand?`<div class="screen-chrome"><span>${p.type==='concept'?'CONCEITO / DEMONSTRAÇÃO OT':'IDENTIDADE DO PROJETO'}</span></div>`:`<div class="screen-chrome"><span class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${escapeHTML(domain)}</span><span class="chrome-safe" aria-hidden="true">↗</span></div>`}
     <picture id="caseCapture">${view==='auto'?`<source media="(max-width: 600px)" srcset="${escapeHTML(mobile)}" width="${dimensions.mobileWidth}" height="${dimensions.mobileHeight}">`:''}<img src="${escapeHTML(src)}" alt="${escapeHTML(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async" fetchpriority="low"></picture>
   </div>`;
 }
 export function renderCase(key,p,asset){
-  const concept=key==='navalha';
+  const concept=p.type==='concept';
   const leadText=`Olá, OT! Vi o case ${p.title} no site e quero entender uma estrutura parecida para o meu negócio.`;
   const leadHref=`https://wa.me/5511912459144?text=${encodeURIComponent(leadText)}`;
   const testimonial=p.testimonial?`<figure class="case-testimonial"><div class="review-source"><span aria-label="Avaliação de cinco estrelas no Google">★★★★★</span><span>Avaliação no Google</span></div><blockquote>“${escapeHTML(p.testimonial.quote)}”</blockquote><figcaption><strong>${escapeHTML(p.testimonial.author)}</strong><a href="${escapeHTML(p.testimonial.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ver listagem geral de avaliações da Olegario Tech no Google">Ver avaliações no Google ↗</a></figcaption></figure>`:'';
   return `<div class="case-copy project-copy">
-    <span class="case-status"><i aria-hidden="true"></i>${concept?'CONCEITO / DEMONSTRAÇÃO OT':'PROJETO REAL · NO AR'}</span>
+    <span class="case-status"><i aria-hidden="true"></i>${concept?'CONCEITO / DEMONSTRAÇÃO OT':p.type==='solution'?'SOLUÇÃO OT':'PROJETO REAL · NO AR'}</span>
     <h3>${escapeHTML(p.title)}</h3>
     <p class="case-segment">${escapeHTML(p.segment)}</p>
     <span class="delivery-label meta">${concept?'Proposta do conceito':'Entrega OT'}</span>
@@ -50,7 +53,7 @@ export function renderCase(key,p,asset){
   <div class="case-media">
     <div class="media-tools"><span class="media-label">${concept?'Conceito OT':'O site como produto'}</span>${concept?'':`<div class="view-switch" role="group" aria-label="Apresentação do projeto"><button type="button" data-kind="website" aria-pressed="true">Website</button><button type="button" data-kind="brand" aria-pressed="false">Identidade</button></div>`}</div>
     <div class="media-slot">${renderMedia(key,p,asset,concept?'brand':'website')}</div>
-    <div class="media-caption"><span>${concept?'Visual demonstrativo aprovado':'Captura real · site publicado'}</span>${concept?'':`<div class="device-switch" role="group" aria-label="Versão da captura"><button type="button" data-view="desktop" aria-pressed="true">Desktop</button><button type="button" data-view="mobile" aria-pressed="false">Mobile</button></div>`}</div>
+    <div class="media-caption"><span>${concept?'Visual demonstrativo aprovado':p.type==='solution'?'Apresentação da solução':'Captura real · site publicado'}</span>${concept?'':`<div class="device-switch" role="group" aria-label="Versão da captura"><button type="button" data-view="desktop" aria-pressed="true">Desktop</button><button type="button" data-view="mobile" aria-pressed="false">Mobile</button></div>`}</div>
     ${concept?'':`<button type="button" class="capture-toggle" hidden data-expand aria-expanded="false" aria-controls="caseCapture">Ver captura completa <span aria-hidden="true">↓</span></button>`}
   </div>
   <div class="case-followup">
@@ -60,138 +63,9 @@ ${testimonial}
   <div class="case-deliverables"><span class="meta">${concept?'O que a demonstração apresenta':'Principais entregas'}</span><ul>${p.points.map(point=>`<li>${escapeHTML(point)}</li>`).join('')}</ul></div>`;
 }
 
-// Media descriptors only; no parallel editorial catalog.
-export const media={
-  "acai": {
-    "desktop": "/assets/img/projetos/showroom-v2/acai-desktop.webp",
-    "mobile": "/assets/img/projetos/showroom-v2/acai-mobile.webp",
-    "width": 1440,
-    "height": 1000,
-    "mobileWidth": 390,
-    "mobileHeight": 1258,
-    "brand": {
-      "desktop": "/assets/img/projetos/acai/acai-do-dudu-link-preview-v2.jpg",
-      "mobile": "/assets/img/projetos/acai/acai-do-dudu-link-preview-v2.jpg",
-      "width": 1200,
-      "height": 630,
-      "mobileWidth": 1200,
-      "mobileHeight": 630
-    },
-    "thumbnail": {
-      "src": "/assets/img/projetos/showroom-v2/acai-thumb.webp",
-      "width": 192,
-      "height": 101,
-      "original": "/assets/img/projetos/acai/acai-do-dudu-link-preview-v2.jpg"
-    }
-  },
-  "kl": {
-    "desktop": "/assets/img/projetos/showroom-v2/kl-desktop.webp",
-    "mobile": "/assets/img/projetos/showroom-v2/kl-mobile.webp",
-    "width": 1440,
-    "height": 1000,
-    "mobileWidth": 390,
-    "mobileHeight": 1145,
-    "brand": {
-      "desktop": "/assets/img/projetos/showroom-v2/kl-identity.webp",
-      "mobile": "/assets/img/projetos/showroom-v2/kl-identity.webp",
-      "width": 695,
-      "height": 436,
-      "mobileWidth": 695,
-      "mobileHeight": 436
-    },
-    "thumbnail": {
-      "src": "/assets/img/projetos/showroom-v2/kl-thumb.webp",
-      "width": 192,
-      "height": 144,
-      "original": "/assets/img/projetos/kl/caminhao-estrada.webp"
-    }
-  },
-  "adega": {
-    "desktop": "/assets/img/projetos/showroom-v2/adega-desktop.webp",
-    "mobile": "/assets/img/projetos/showroom-v2/adega-mobile.webp",
-    "width": 1440,
-    "height": 1000,
-    "mobileWidth": 390,
-    "mobileHeight": 844,
-    "brand": {
-      "desktop": "/assets/img/projetos/adega/adega-sao-marcos-card-desktop-brand-v2.webp",
-      "mobile": "/assets/img/projetos/adega/adega-sao-marcos-card-mobile-brand-v2.webp",
-      "width": 1586,
-      "height": 992,
-      "mobileWidth": 1122,
-      "mobileHeight": 1402
-    },
-    "thumbnail": {
-      "src": "/assets/img/projetos/showroom-v2/adega-thumb.webp",
-      "width": 192,
-      "height": 120,
-      "original": "/assets/img/projetos/adega/adega-sao-marcos-card-desktop-brand-v2.webp"
-    }
-  },
-  "advocacia": {
-    "desktop": "/assets/img/projetos/showroom-v2/advocacia-desktop.webp",
-    "mobile": "/assets/img/projetos/showroom-v2/advocacia-mobile.webp",
-    "width": 1440,
-    "height": 1000,
-    "mobileWidth": 390,
-    "mobileHeight": 844,
-    "brand": {
-      "desktop": "/assets/img/projetos/advocacia/cintia-almeida-gomes-advocacia-card-desktop-brand-v2.webp",
-      "mobile": "/assets/img/projetos/advocacia/cintia-almeida-gomes-advocacia-card-mobile-brand-v2.webp",
-      "width": 1586,
-      "height": 992,
-      "mobileWidth": 1122,
-      "mobileHeight": 1402
-    },
-    "thumbnail": {
-      "src": "/assets/img/projetos/showroom-v2/advocacia-thumb.webp",
-      "width": 192,
-      "height": 120,
-      "original": "/assets/img/projetos/advocacia/cintia-almeida-gomes-advocacia-card-desktop-brand-v2.webp"
-    }
-  },
-  "ripamonti": {
-    "desktop": "/assets/img/projetos/ripamonti/armazem-ripamonti-site-desktop-v1.webp",
-    "mobile": "/assets/img/projetos/ripamonti/armazem-ripamonti-site-mobile-v1.webp",
-    "width": 1440,
-    "height": 1000,
-    "mobileWidth": 390,
-    "mobileHeight": 844,
-    "brand": {
-      "desktop": "/assets/img/projetos/ripamonti/armazem-ripamonti-case-cover-v1.webp",
-      "mobile": "/assets/img/projetos/ripamonti/armazem-ripamonti-case-cover-v1.webp",
-      "width": 1200,
-      "height": 630,
-      "mobileWidth": 1200,
-      "mobileHeight": 630
-    },
-    "thumbnail": {
-      "src": "/assets/img/projetos/showroom-v2/ripamonti-thumb.webp",
-      "width": 192,
-      "height": 101,
-      "original": "/assets/img/projetos/ripamonti/armazem-ripamonti-case-cover-v1.webp"
-    }
-  },
-  "navalha": {
-    "brand": {
-      "desktop": "/assets/img/projetos/navalha/navalha-prime-experience-card-desktop-brand-v2.webp",
-      "mobile": "/assets/img/projetos/navalha/navalha-prime-experience-card-mobile-brand-v2.webp",
-      "width": 1586,
-      "height": 992,
-      "mobileWidth": 1122,
-      "mobileHeight": 1402
-    },
-    "thumbnail": {
-      "src": "/assets/img/projetos/showroom-v2/navalha-thumb.webp",
-      "width": 192,
-      "height": 120,
-      "original": "/assets/img/projetos/navalha/navalha-prime-experience-card-desktop-brand-v2.webp"
-    }
-  }
-};
 
-export function initShowroom(catalog){
-const projects=catalog;
+export function initShowroom(config=catalog){
+const {projects,media}=config;
 const stage=document.getElementById('projectStage');
 if(!stage)return;
 const initial=stage.dataset.selectedProject;
@@ -199,7 +73,7 @@ const tabs=[...document.querySelectorAll('[role="tab"][data-project]')];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const compact=matchMedia('(max-width: 600px)');
 let selected=initial;
-let kind='website';
+let kind=projects[initial].type==='concept'?'brand':'website';
 let view='auto';
 let expanded=false;
 let selectionRequest=0;
@@ -238,7 +112,7 @@ function transferFocus(){
 }
 function syncPresentation(){
   const device=effectiveView(view),screen=stage.querySelector('.case-screen');
-  const canExpand=compact.matches&&kind==='website'&&selected!=='navalha';
+  const canExpand=compact.matches&&kind==='website'&&projects[selected].type!=='concept';
   // Static picture is a no-JS fallback; interactive media has one explicit device.
   // Its source cannot switch ahead of the controls while the next image decodes.
   if(screen.querySelector('source')){
@@ -257,14 +131,14 @@ function syncPresentation(){
     toggle.hidden=!canExpand;toggle.setAttribute('aria-expanded',String(expanded));
     toggle.innerHTML=expanded?'Recolher captura <span aria-hidden="true">↑</span>':'Ver captura completa <span aria-hidden="true">↓</span>';
   }
-  stage.querySelector('.media-caption>span').textContent=selected==='navalha'?'Visual demonstrativo aprovado':kind==='brand'?'Capa de identidade aprovada':'Captura real · site publicado';
+  stage.querySelector('.media-caption>span').textContent=projects[selected].type==='concept'?'Visual demonstrativo aprovado':kind==='brand'?'Capa de identidade aprovada':projects[selected].type==='solution'?'Apresentação da solução':'Captura real · site publicado';
 }
 async function select(key){
   if(!projects[key]||!media[key])return;
   if(key===selected&&stage.getAttribute('aria-busy')!=='true')return;
   const token=++selectionRequest;++mediaRequest;
   stage.setAttribute('aria-busy','true');
-  const nextKind=key==='navalha'?'brand':'website';
+  const nextKind=projects[key].type==='concept'?'brand':'website';
   // A resize during decoding must load the device that will actually be displayed.
   let device;
   do{
@@ -275,7 +149,7 @@ async function select(key){
   stage.innerHTML=renderCase(key,projects[key],media[key]);
   stage.dataset.selectedProject=key;stage.removeAttribute('aria-busy');
   syncPresentation();syncTabs();reveal();
-  document.getElementById('selectionStatus').textContent=`${projects[key].title}. ${key==='navalha'?'Conceito / demonstração OT.':'Projeto real, site publicado.'}`;
+  document.getElementById('selectionStatus').textContent=`${projects[key].title}. ${projects[key].type==='concept'?'Conceito / demonstração OT.':projects[key].type==='solution'?'Solução OT.':'Projeto real, site publicado.'}`;
 }
 async function present(nextKind,nextView){
   const token=++mediaRequest,key=selected;
@@ -333,4 +207,4 @@ document.querySelectorAll('[data-featured-project]').forEach(link=>{
 });
 window.OTProjectShowroom={select,open};
 }
-if(typeof document!=="undefined")initShowroom(projects);
+if(typeof document!=="undefined")initShowroom(catalog);

@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "engine": "chromium",
+      "width": 360,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    },
+    {
+      "engine": "firefox",
+      "width": 360,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    },
+    {
+      "engine": "firefox",
+      "width": 768,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "projects": 6,
+      "axeViolations": 0,
+      "errors": 0,
+      "missing": 0
+    }
+  ],
+  "extendedCatalog": [
+    {
+      "engine": "chromium",
+      "newClient": true,
+      "newConcept": true,
+      "newProduct": true,
+      "newSolution": true,
+      "escapedHTML": true
+    },
+    {
+      "engine": "firefox",
+      "newClient": true,
+      "newConcept": true,
+      "newProduct": true,
+      "newSolution": true,
+      "escapedHTML": true
+    }
+  ],
+  "noJavaScript": [
+    {
+      "engine": "chromium",
+      "passed": true
+    },
+    {
+      "engine": "firefox",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "Linux browser simulation; no physical-device certification.",
+    "External fonts and destinations are intercepted. No WhatsApp, checkout or analytics is sent."
+  ]
+}

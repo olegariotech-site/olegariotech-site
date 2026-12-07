@@ -43,6 +43,7 @@ Priorizamos comunicação clara, boa experiência em dispositivos móveis, acess
 Este é o repositório público do [site oficial da OLEGARIO TECH](https://olegariotech.com.br/), publicado com **GitHub Pages** a partir da branch `main`.
 
 - `index.html`: experiência institucional e comercial.
+- `data/catalog.json`: projetos, categorias, mídias, ordem e produtos editáveis. Veja o [guia de manutenção do catálogo](data/README.md).
 - `criacao-de-sites-valinhos/` e `criacao-de-sites-campinas/`: páginas de serviços locais.
 - `diagnostico-digital/`: jornada pública de diagnóstico.
 - `assets/`: estilos, scripts, imagens e demais recursos públicos.

@@ -1,3 +1,4 @@
+import {projectCatalogChanges,verifyCatalogGenerated} from './catalog-contract.mjs';
 // Real pixel output and native scroll/anchor paths of the integrated complete home.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -10,7 +11,8 @@ const pw=await import(process.env.OT_PLAYWRIGHT_MODULE||'playwright');
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.OT_CONTINUUM_OUTPUT||'/tmp/ot-v22-continuum';await mkdir(out,{recursive:true});
 const base='3c5a507807874e7a95f6b51085bd521668210ac0';
-for(const file of ['assets/js/ot-earth-spin.js','assets/js/ot-earth-journey.js','assets/js/ot-v2.js','assets/js/ot-analytics-core.js','assets/js/ot-project-showroom.mjs','assets/css/ot-cosmic-showcase.css','404.html','sitemap.xml'])assert.equal(await readFile(resolve(root,file),'utf8'),execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'}),file+' protected');
+verifyCatalogGenerated();
+for(const file of ['assets/js/ot-earth-spin.js','assets/js/ot-earth-journey.js','assets/js/ot-v2.js','assets/js/ot-analytics-core.js','assets/js/ot-project-showroom.mjs','assets/css/ot-cosmic-showcase.css','404.html','sitemap.xml'])assert.equal(projectCatalogChanges(file,await readFile(resolve(root,file))).toString(),execFileSync('git',['show',base+':'+file],{cwd:root,encoding:'utf8'}),file+' protected');
 const production=['assets/css/ot-atmosphere.css','assets/js/ot-cosmic-scene.js','index.html'];
 const increment=production.reduce((n,file)=>n+execFileSync('git',['show',base+':'+file],{cwd:root}).length*-1,0)+(await Promise.all(production.map(f=>readFile(resolve(root,f))))).reduce((n,b)=>n+b.length,0);
 assert.ok(increment<=12*1024,'Production increment <=12 KiB');
@@ -41,7 +43,7 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium').split(',')){
   }
   const last=await state(p);await go(p,width<=900?bounds.end-height*.18:bounds.footer-height*.45);const reverse=await state(p);assert.ok(reverse.integration<last.integration,'Scroll reverses the narrative');await go(p,0);assert.equal((await state(p)).reveal,0,JSON.stringify({width,phase:'return',state:await state(p)}));
   // Changing case height must update the later real anchors, rather than an old page percentage.
-  await p.locator('#projetos').scrollIntoViewIfNeeded();await p.locator('[role=tab][data-project=ripamonti]').click();await p.waitForFunction(()=>document.querySelector('#projectStage').dataset.selectedProject==='ripamonti'&&!document.querySelector('#projectStage').hasAttribute('aria-busy'));
+  await p.locator('#projetos').scrollIntoViewIfNeeded();const liveKey=await p.locator('.case-rail [role=tab]').first().getAttribute('data-project');await p.locator(`[role=tab][data-project=${liveKey}]`).click();await p.waitForFunction(key=>document.querySelector('#projectStage').dataset.selectedProject===key&&!document.querySelector('#projectStage').hasAttribute('aria-busy'),liveKey);
   if(width<=600){await p.locator('[data-expand]').click();await p.waitForTimeout(300);await go(p,await p.evaluate(()=>document.documentElement.scrollHeight-innerHeight));assert.ok((await state(p)).integration>.99);}
   assert.deepEqual(errors,[]);assert.deepEqual(notFound,[]);report.views.push({engine,width,height,shots,reverse,errors,notFound});await c.close();
  }

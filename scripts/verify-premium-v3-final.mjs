@@ -20,6 +20,14 @@ for(const engine of (process.env.OT_QA_ENGINES||'chromium,webkit,firefox').split
   p.on('framenavigated',f=>{if(f===p.mainFrame())caseRecord.events.push({type:'navigation',epoch:Date.now(),url:f.url()});});
   p.on('crash',()=>caseRecord.events.push({type:'page-crash',epoch:Date.now()}));
   p.on('requestfailed',r=>{if(r.isNavigationRequest())caseRecord.events.push({type:'navigation-failed',epoch:Date.now(),url:r.url(),failure:r.failure()?.errorText});});
+  await p.exposeFunction('otRecordCtaEvent',event=>caseRecord.events.push(event));
+  await p.addInitScript(()=>{
+   for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,event=>{
+    const target=event.target.closest?.('a,button');
+    const data={type:'native-'+type,epoch:Date.now(),target:target?.outerHTML.slice(0,900),x:event.clientX,y:event.clientY,defaultPrevented:event.defaultPrevented};
+    queueMicrotask(()=>window.otRecordCtaEvent({...data,defaultPrevented:event.defaultPrevented}));
+   },true);
+  });
   await ready(p,urls[variant]);assert.deepEqual(tags,[],'no optional tag before consent');
   const initial=await p.evaluate(()=>{const c=document.querySelector('#inicio .btn-primary'),b=document.querySelector('#otConsent'),r=c.getBoundingClientRect(),br=b.getBoundingClientRect();return{cta:r.toJSON(),banner:br.toJSON(),visibleCTA:r.top>=0&&r.bottom<=innerHeight-66,ctaHit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===c,policy:document.querySelector('#otConsentText').innerText,role:b.getAttribute('role'),position:getComputedStyle(b).position};});
   if(engine==='chromium'){await p.screenshot({path:`${output}/${variant}-first-${width}.png`});await p.locator('#otConsent').screenshot({path:`${output}/${variant}-notice-${width}.png`});}
@@ -31,6 +39,17 @@ for(const engine of (process.env.OT_QA_ENGINES||'chromium,webkit,firefox').split
    await p.keyboard.press('Escape');assert.equal(await p.locator('[data-consent-customize]').getAttribute('aria-expanded'),'false');assert.equal(await p.evaluate(()=>localStorage.getItem('ot_consent_preferences_v2')),null,'Escape is not consent');
    // Conversion remains usable without accepting or rejecting cookies.
    active.stage='diagnostic-cta-click';active.events.push({type:'before-cta',epoch:Date.now(),url:p.url(),href:await p.locator('#inicio .btn-primary').getAttribute('href')});
+   // Escape restores focus while the collapsing preference panel can leave native
+   // smooth scrolling in flight. Settle that test-generated scroll before pointer input.
+   await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:scrollY,behavior:'instant'});});
+   await p.locator('#inicio .btn-primary').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await p.locator('#inicio .btn-primary').evaluate(el=>new Promise((resolve,reject)=>{
+    let previous='',stable=0,frames=0;
+    function check(){const r=el.getBoundingClientRect(),key=[r.x,r.y,r.width,r.height,scrollY].join(',');stable=key===previous?stable+1:0;previous=key;
+     if(stable>=4)return resolve();if(++frames>=120)return reject(Error('CTA did not stabilize before native click'));requestAnimationFrame(check);}
+    requestAnimationFrame(check);
+   }));
+   active.events.push({type:'cta-hit-target',epoch:Date.now(),...(await p.locator('#inicio .btn-primary').evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{rect:r.toJSON(),hit:hit?.outerHTML.slice(0,900),href:el.href,scrollY};}))});
    await p.locator('#inicio .btn-primary').click();active.stage='diagnostic-navigation';active.events.push({type:'after-cta',epoch:Date.now(),url:p.url()});await p.waitForURL('**/diagnostico-digital/**');assert.match(await p.title(),/Diagnóstico/i);assert.deepEqual(tags,[],'visiting diagnosis does not authorize tags');active.stage='return-home';
    await p.goto(urls.after,{waitUntil:'networkidle'});await p.locator('#otConsent.is-visible').waitFor();await p.locator('[data-consent-reject]').click();await p.locator('#otConsent').waitFor({state:'hidden'});
    await p.locator('[data-footer-cookie-settings]').click();assert.equal(await p.locator('#otConsent').getAttribute('role'),'dialog');assert.equal(await p.locator('#otConsent').evaluate(e=>getComputedStyle(e).position),'fixed');await p.locator('[data-consent-customize]').click();await p.locator('[data-consent-analytics]').check();await Promise.all([p.waitForRequest(r=>r.url().startsWith('https://www.googletagmanager.com/gtag/js?')),p.locator('[data-consent-save]').click()]);assert.equal(tags.some(u=>u.includes('googletagmanager')),true);assert.equal(tags.some(u=>u.includes('connect.facebook')),false);assert.equal(await p.locator('[data-footer-cookie-settings]').evaluate(e=>e===document.activeElement),true);

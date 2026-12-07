@@ -1,3 +1,5 @@
+import {catalog as currentCatalog,featuredOrder} from '../assets/js/ot-catalog-data.mjs';
+import {projectCatalogChanges,verifyCatalogGenerated} from './catalog-contract.mjs';
 import {v3Probe} from './qa-v3-diagnostics-137.mjs';
 import {projectApproved134,verifyApproved134Scope} from './verify-pre-ads-134-scope.mjs';
 // OT V3 regression suite. Self-contained local server; never deploys or sends analytics.
@@ -20,7 +22,9 @@ verifyApproved134Scope(root);
 const source=projectApproved134('index.html',await readFile(resolve(root,'index.html'))).toString('utf8');
 const before=execFileSync('git',['show',`${baseline}:index.html`],{cwd:root,encoding:'utf8'});
 const catalog=s=>JSON.parse(s.match(/const projects=(\{[\s\S]*?\n\});/)[1]);
-const projects=catalog(source),approvedProjects=catalog(before);assert.equal(approvedProjects.ripamonti.testimonial.quote,'Exatamente como eu queria. Trabalho perfeito, estou muito satisfeito.');approvedProjects.ripamonti.testimonial.quote='Exatamente como eu queria .trabalho perfeito estou muito satisfeito';assert.deepEqual(projects,approvedProjects,'catalog unchanged except verified literal Ripamonti punctuation correction');
+verifyCatalogGenerated();
+const projects=currentCatalog.projects;
+const order=currentCatalog.order,realKeys=order.filter(key=>projects[key].type==='client'),sample=order.find(key=>projects[key].type!=='concept');
 const seo=html=>[...html.matchAll(/<title>[\s\S]*?<\/title>|<meta\b[^>]*>|<link\b[^>]*rel="canonical"[^>]*>/g)].map(m=>m[0]);
 assert.deepEqual(seo(source),seo(before),'home title, metadata and canonical unchanged');
 const section=(html,id)=>html.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))[0];
@@ -37,7 +41,7 @@ assert.equal(section(source,'sobre'),approvedAbout,'founder section permits only
 const originalV2=execFileSync('git',['show',`${baseline}:assets/js/ot-v2.js`],{cwd:root,encoding:'utf8'});
 const aboutStart=originalV2.indexOf('  function tuneAbout(){'),aboutEnd=originalV2.indexOf('\n  function tuneProducts()',aboutStart);
 const expectedV2=originalV2.slice(0,aboutStart)+'  // Institutional copy is owned by index.html. Do not overwrite the founder or local positioning.\n  function tuneAbout(){}\n'+originalV2.slice(aboutEnd);
-assert.equal(await readFile(resolve(root,'assets/js/ot-v2.js'),'utf8'),expectedV2.replace("if(key&&typeof renderProject==='function')renderProject(key);safeTrack('click_proof_case'","if(key&&window.OTProjectShowroom?.open){e.preventDefault();window.OTProjectShowroom.open(key);}else if(key&&typeof renderProject==='function')renderProject(key);safeTrack('click_proof_case'"),'runtime allows only canonical founder copy and direct proof-case navigation');
+assert.equal(projectCatalogChanges('assets/js/ot-v2.js',await readFile(resolve(root,'assets/js/ot-v2.js'))).toString(),expectedV2.replace("if(key&&typeof renderProject==='function')renderProject(key);safeTrack('click_proof_case'","if(key&&window.OTProjectShowroom?.open){e.preventDefault();window.OTProjectShowroom.open(key);}else if(key&&typeof renderProject==='function')renderProject(key);safeTrack('click_proof_case'"),'runtime allows only canonical founder copy and direct proof-case navigation');
 for(const path of ['criacao-de-sites-valinhos/index.html','criacao-de-sites-campinas/index.html','diagnostico-digital/index.html','produtos/index.html','privacidade/index.html','cookies/index.html']){
  const original=execFileSync('git',['show',`${baseline}:${path}`],{cwd:root,encoding:'utf8'});
  const current=projectApproved134(path,await readFile(resolve(root,path))).toString('utf8');
@@ -96,7 +100,7 @@ async function reject(page){await page.getByRole('button',{name:'Recusar opciona
 async function sweep(page){await page.evaluate(()=>document.documentElement.style.scrollBehavior='auto');for(let y=0;y<await page.evaluate(()=>document.documentElement.scrollHeight);y+=650){await page.evaluate(v=>scrollTo(0,v),y);await page.waitForTimeout(80);}await page.evaluate(()=>document.fonts.ready);}
 try{
  for(const name of (process.env.OT_QA_ENGINES||'chromium,firefox,webkit').split(',')){
-  let browser;try{browser=await pw[name].launch(name==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});}catch(e){report.engines[name]={unavailable:e.message};continue;}
+  let browser;try{browser=await pw[name].launch(name==='chromium'?{executablePath:process.env.OT_CHROME_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});}catch(e){report.engines[name]={unavailable:e.message};continue;}
   let probeTimer;
   try{const probe=await Promise.race([browser.newPage(),new Promise((_,reject)=>{probeTimer=setTimeout(()=>reject(new Error('Browser content process unavailable after 15s')),15000)})]);clearTimeout(probeTimer);await probe.setContent('<h1>OT engine probe</h1>');assert.equal(await probe.locator('h1').innerText(),'OT engine probe');await probe.close();}
   catch(error){clearTimeout(probeTimer);report.engines[name]={unavailable:error.message};await browser.close();continue;}
@@ -104,6 +108,13 @@ try{
   browser.on('disconnected',()=>processEvents.push({event:'browser-disconnected',expected:expectedClose,at:new Date().toISOString()}));
   try{
    for(const width of (process.env.OT_QA_WIDTHS||'360,390,430,768,1366,1440,1920').split(',').map(Number)){
+    // Each viewport is a cold browser profile: closed mobile GPU contexts must not
+    // contaminate the later desktop sweep in the same native WebKit process.
+    if(runs.length){
+     expectedClose=true;await browser.close();
+     browser=await pw[name].launch(name==='chromium'?{executablePath:process.env.OT_CHROME_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+     expectedClose=false;browser.on('disconnected',()=>processEvents.push({event:'browser-disconnected',expected:expectedClose,at:new Date().toISOString()}));
+    }
     const height=width<768?844:width===768?1024:900;const context=await browser.newContext({viewport:{width,height},hasTouch:width<=768,isMobile:name!=='firefox'&&width<768});await transport(context);const page=await context.newPage();
     activeProbe=v3Probe(page,report,name,width,output);
     page.on('crash',()=>processEvents.push({event:'page-crash',width,expectedClose,stage:activeProbe?.stage(),at:new Date().toISOString()}));
@@ -116,29 +127,29 @@ try{
     assert.equal((await page.locator('h1').innerText()).replace(/\s+/g,' ').trim(),'Sites que geram negócios.');
     assert.match(await page.locator('.hero-sub').innerText(),/Valinhos e Campinas/);
     assert.match(await page.locator('#sobre').innerText(),/Alexandre Olegario reúne mais de 30 anos/);
-    assert.equal(await page.locator('.featured-project').count(),3);
-    await page.locator('#prova a[data-project=acai]').click();await selected(page,'acai');assert.equal(await page.locator('#projectStage').evaluate(e=>e===document.activeElement),true,'existing proof rail opens the selected case after the new overview');
-    await page.locator('[data-featured-project=advocacia]').focus();await page.keyboard.press('Enter');await selected(page,'advocacia');assert.equal(await page.locator('#projectStage').evaluate(el=>el===document.activeElement),true);
-    const featureRect=await page.locator('#projectStage').boundingBox();const headerBottom=await page.locator(width<=900?'.mobile-header':'.topbar').evaluate(e=>e.getBoundingClientRect().bottom);assert.ok(featureRect.y>=headerBottom-2,`stage focus below fixed header: ${JSON.stringify({width,featureRect,headerBottom,scroll:await page.evaluate(()=>({y:scrollY,padding:getComputedStyle(document.documentElement).scrollPaddingTop,margin:getComputedStyle(document.querySelector('#projectStage')).scrollMarginTop}))})}`);
-    for(const key of ['acai','kl','adega','advocacia','ripamonti','navalha']){
-     activeProbe.mark('project-tab');await page.locator(`#project-tab-${key}`).click();await selected(page,key);assert.equal(await page.locator('#projectStage h3').innerText(),projects[key].title);
+    assert.equal(await page.locator('.featured-project').count(),featuredOrder.length);
+    if(realKeys.length){await page.locator(`#prova a[data-project=${realKeys[0]}]`).click();await selected(page,realKeys[0]);assert.equal(await page.locator('#projectStage').evaluate(e=>e===document.activeElement),true,'existing proof rail opens the selected case after the new overview');}
+    if(featuredOrder.length){await page.locator(`[data-featured-project=${featuredOrder[0]}]`).focus();await page.keyboard.press('Enter');await selected(page,featuredOrder[0]);assert.equal(await page.locator('#projectStage').evaluate(el=>el===document.activeElement),true);
+    const featureRect=await page.locator('#projectStage').boundingBox();const headerBottom=await page.locator(width<=900?'.mobile-header':'.topbar').evaluate(e=>e.getBoundingClientRect().bottom);assert.ok(featureRect.y>=headerBottom-2,`stage focus below fixed header: ${JSON.stringify({width,featureRect,headerBottom,scroll:await page.evaluate(()=>({y:scrollY,padding:getComputedStyle(document.documentElement).scrollPaddingTop,margin:getComputedStyle(document.querySelector('#projectStage')).scrollMarginTop}))})}`);}
+    for(const key of order){
+     activeProbe.mark('project-tab');await page.locator(`#project-tab-${key}`).evaluate(el=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:scrollY,behavior:'instant'});el.scrollIntoView({block:'center',behavior:'instant'});});await page.locator(`#project-tab-${key}`).click();await selected(page,key);assert.equal(await page.locator('#projectStage h3').innerText(),projects[key].title);
      assert.equal(await page.locator(`#project-tab-${key}`).getAttribute('aria-selected'),'true');
      if(projects[key].testimonial){assert.equal(await page.locator('.case-testimonial blockquote').innerText(),`“${projects[key].testimonial.quote}”`);}
     }
-    await page.locator('#project-tab-navalha').focus();await page.keyboard.press('Home');await selected(page,'acai');await page.keyboard.press('ArrowRight');await selected(page,'kl');await page.keyboard.press('End');await selected(page,'navalha');
-    for(const key of ['acai','advocacia','ripamonti']){
+    await page.locator(`#project-tab-${order.at(-1)}`).focus();await page.keyboard.press('Home');await selected(page,order[0]);await page.keyboard.press('ArrowRight');await selected(page,order[1%order.length]);await page.keyboard.press('End');await selected(page,order.at(-1));
+    for(const key of featuredOrder){if(!projects[key].testimonial)continue;
      const card=page.locator(`.featured-project:has([data-featured-project=${key}])`);assert.equal(await card.locator('blockquote').innerText(),`“${projects[key].testimonial.quote}”`);assert.equal(await card.locator('figcaption strong').innerText(),projects[key].testimonial.author);assert.equal(await card.locator('figcaption a').getAttribute('href'),projects[key].testimonial.source);assert.match(await card.locator('figcaption a').getAttribute('aria-label'),/listagem geral/);
     }
-    activeProbe.mark('kl-tab');await page.locator('#project-tab-kl').click();await selected(page,'kl');await page.locator('#projectStage').getByRole('button',{name:'Identidade',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='brand');await page.locator('#projectStage').getByRole('button',{name:'Website',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='website');
+    if(sample){activeProbe.mark('sample-tab');await page.locator(`#project-tab-${sample}`).click();await selected(page,sample);await page.locator('#projectStage').getByRole('button',{name:'Identidade',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='brand');await page.locator('#projectStage').getByRole('button',{name:'Website',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.kind==='website');
     if(width>600){await page.getByRole('button',{name:'Mobile',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.view==='mobile');await page.getByRole('button',{name:'Desktop',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.case-screen').dataset.view==='desktop');}
-    else{await page.locator('[data-expand]').click();assert.equal(await page.locator('[data-expand]').getAttribute('aria-expanded'),'true');await page.locator('[data-expand]').click();assert.equal(await page.locator('[data-expand]').getAttribute('aria-expanded'),'false');}
+    else{await page.locator('[data-expand]').click();assert.equal(await page.locator('[data-expand]').getAttribute('aria-expanded'),'true');await page.locator('[data-expand]').click();assert.equal(await page.locator('[data-expand]').getAttribute('aria-expanded'),'false');}}
     activeProbe.mark('sweep');await sweep(page);
     const layout=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>i.getBoundingClientRect().width>0&&i.complete&&!i.naturalWidth).map(i=>i.src),fonts:[...document.fonts].filter(f=>f.status==='error').map(f=>f.family)}));assert.equal(layout.scrollWidth,layout.width,'no horizontal overflow');assert.deepEqual(layout.broken,[],'all rendered images loaded');assert.deepEqual(layout.fonts,[]);
     const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();const violations=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));
     assert.deepEqual(violations,[],'no automatic WCAG A/AA violations in exercised state');
     if([390,768,1440].includes(width)){
      await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(350);await page.screenshot({path:`${output}/${name}-hero-${width}.png`});
-     await page.locator('.featured-projects').scrollIntoViewIfNeeded();await page.waitForTimeout(350);await page.screenshot({path:`${output}/${name}-featured-${width}.png`});
+     if(featuredOrder.length)await page.locator('.featured-projects').scrollIntoViewIfNeeded();await page.waitForTimeout(350);await page.screenshot({path:`${output}/${name}-featured-${width}.png`});
      await page.locator('#caseCapture img').scrollIntoViewIfNeeded();await page.locator('#caseCapture img').evaluate(img=>img.decode());await page.waitForTimeout(350);await page.screenshot({path:`${output}/${name}-stage-${width}.png`});
      await page.locator('#sobre .about-photo').scrollIntoViewIfNeeded();await page.waitForTimeout(350);await page.screenshot({path:`${output}/${name}-founder-${width}.png`});
     }
@@ -156,8 +167,8 @@ try{
    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});await transport(context);const page=await context.newPage();await ready(page);await reject(page);await page.locator('#project-tab-acai').click();await selected(page,'acai');assert.equal(await page.locator('#projectStage').evaluate(e=>e.getAnimations().length),0);assert.equal(await page.locator('.earth-journey__canvas').evaluate(e=>getComputedStyle(e).display),'none');await context.close();
   }catch(error){processEvents.push({event:'engine-failure-before-cleanup',at:new Date().toISOString(),error:error.message});await activeProbe?.failed(error);throw error;}finally{activeProbe?.close();processEvents.push({event:'cleanup-start',at:new Date().toISOString()});expectedClose=true;await browser.close();processEvents.push({event:'cleanup-end',at:new Date().toISOString()});}
  }
- const browser=await pw.chromium.launch();try{
-  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});await transport(nojs);const fallback=await nojs.newPage();await fallback.goto(base,{waitUntil:'networkidle'});assert.equal(await fallback.locator('.featured-project').count(),3);assert.equal(await fallback.locator('#projectStage h3').innerText(),projects.kl.title);assert.equal(await fallback.locator('[data-featured-project=acai]').getAttribute('href'),projects.acai.link);await nojs.close();
+ const browser=await pw.chromium.launch({executablePath:process.env.OT_CHROME_EXECUTABLE||undefined});try{
+  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});await transport(nojs);const fallback=await nojs.newPage();await fallback.goto(base,{waitUntil:'networkidle'});assert.equal(await fallback.locator('.featured-project').count(),featuredOrder.length);assert.equal(await fallback.locator('#projectStage h3').innerText(),projects[currentCatalog.initial].title);if(featuredOrder.length)assert.equal(await fallback.locator(`[data-featured-project=${featuredOrder[0]}]`).getAttribute('href'),projects[featuredOrder[0]].link);await nojs.close();
   for(const choice of ['reject','accept','analytics','marketing','neither']){
    const context=await browser.newContext({viewport:{width:390,height:844}});await transport(context);const tags=[];context.on('request',r=>{if(/googletagmanager|connect\.facebook/.test(r.url()))tags.push(r.url());});const page=await context.newPage();await ready(page);assert.deepEqual(tags,[],'no tag before explicit choice');
    if(choice==='accept')await page.locator('[data-consent-accept]').click();else if(choice==='reject')await page.locator('[data-consent-reject]').click();else{await page.locator('[data-consent-customize]').click();if(choice==='analytics')await page.locator('[data-consent-analytics]').check();if(choice==='marketing')await page.locator('[data-consent-marketing]').check();await page.locator('[data-consent-save]').click();}

@@ -2,6 +2,9 @@ name: Gate B integrated showroom QA
 on:
   pull_request:
     paths:
+      - 'data/**'
+      - 'scripts/*catalog*.mjs'
+      - 'assets/js/ot-catalog-data.mjs'
       - 'index.html'
       - 'assets/css/ot-*.css'
       - 'assets/js/ot-*.js'
@@ -41,11 +44,21 @@ jobs:
       - name: Prove surface motion, fallback, 4 GiB budget and resume
         env:
           OT_QA_ENGINES: ${{ matrix.engine }}
-          OT_EARTH_VIDEO: '1'
+          # Isolate profiles and exclude encoder load from surface qualification.
+          # Preserve the original 10.5 s samples, all motion assertions and PNG evidence.
+          OT_EARTH_VIDEO: '0'
           OT_EARTH_OUTPUT: /tmp/ot-v261-earth
         run: |
           mkdir -p "$OT_EARTH_OUTPUT"
           DEBUG=pw:browser node scripts/verify-earth-mobile.mjs 2> >(tee "$OT_EARTH_OUTPUT/browser-stderr.log" >&2)
+      - name: Diagnose failed WebKit recording without changing qualification
+        if: ${{ failure() && matrix.engine == 'webkit' }}
+        env:
+          OT_QA_ENGINES: webkit
+          OT_EARTH_PROFILES: intermediate-4gb,canvas-4gb
+          OT_EARTH_VIDEO: '0'
+          OT_EARTH_OUTPUT: /tmp/ot-v261-earth/without-video-control
+        run: node scripts/verify-earth-mobile.mjs
       - name: Upload Earth motion videos, frames and numeric proof
         if: always()
         uses: actions/upload-artifact@v4
