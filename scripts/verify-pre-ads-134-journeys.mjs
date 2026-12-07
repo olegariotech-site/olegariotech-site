@@ -22,7 +22,14 @@ async function geometry(page){
  await page.waitForFunction(()=>['ot-v2-css','ot-mobile-v3-css','ot-footer-v4-css'].every(id=>{const link=document.getElementById(id);try{return Boolean(link?.sheet&&link.sheet.cssRules.length);}catch{return false;}}));
  await page.evaluate(()=>document.fonts.ready);
  if(await page.locator('body[data-page="home"]').count())await page.locator('footer[data-ot-footer-v4="1"]').waitFor();
- const final=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelector('h1')?.textContent,rects:[...document.querySelectorAll('h1,main h2,.hero-actions,.lc-hero,.ot-hero,.diagnostic-card,header,footer,.top-nav a')].map(x=>{const r=x.getBoundingClientRect();return {tag:x.tagName,id:x.id,cls:x.className,x:r.x,y:r.y,width:r.width,height:r.height}})}));
+  // Wait for both catalog-driven modules before measuring the home page.
+  // Their initialization is asynchronous relative to CSSOM and font readiness.
+  if(await page.locator('#projectStage').count()){
+   await page.waitForFunction(()=>document.querySelector('#projectStage')?.dataset.interactive==='true');
+   await page.waitForFunction(()=>document.querySelector('#solutionContent')?.dataset.solution==='presenca');
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  }
+  const final=await page.evaluate(()=>{const projectSection=document.getElementById('projetos');return {width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelector('h1')?.textContent,projectSectionBottom:projectSection?projectSection.getBoundingClientRect().bottom:null,rects:[...document.querySelectorAll('h1,main h2,.hero-actions,.lc-hero,.ot-hero,.diagnostic-card,header,footer,.top-nav a')].map(x=>{const r=x.getBoundingClientRect();return {tag:x.tagName,id:x.id,cls:x.className,x:r.x,y:r.y,width:r.width,height:r.height,inProjectSection:Boolean(x.closest('#projetos'))}})}});
  const computedLayout=await page.evaluate(()=>({at:performance.now(),fonts:{status:document.fonts.status,faces:[...document.fonts].map(f=>({family:f.family,weight:f.weight,status:f.status}))},sheets:[...document.styleSheets].map(s=>({href:s.href,id:s.ownerNode.id,disabled:s.disabled,media:s.media.mediaText})),headOrder:[...document.head.children].filter(n=>n.tagName==='STYLE'||n.tagName==='LINK').map(n=>({tag:n.tagName,id:n.id,href:n.href||null})),elements:['h1','.hero-actions','#produtos','.ot-products-teaser__box','#produtos h2','footer'].map(selector=>{const e=document.querySelector(selector);if(!e)return {selector,missing:true};const s=getComputedStyle(e),r=e.getBoundingClientRect();return {selector,cls:e.className,rect:{x:r.x,y:r.y,width:r.width,height:r.height},style:Object.fromEntries(['font-family','font-size','line-height','padding','margin','display','transform'].map(k=>[k,s.getPropertyValue(k)]))};})}));
  return {...final,computedLayout,styleReadinessBefore,styleReadinessFinal:await page.evaluate(()=>['ot-v2-css','ot-mobile-v3-css','ot-footer-v4-css'].map(id=>({id,rules:document.getElementById(id).sheet.cssRules.length})))};
 }
@@ -82,9 +89,18 @@ try{
   report.visualPending={url,width,before:pair[0],after:pair[1]};await save('journeys.json',report);
   assert.equal(pair[0].info.h1,pair[1].info.h1);
   assert.ok(pair[1].info.scroll<=width+2,'No horizontal overflow');
-  // Same content/font/layout, including all headings and commercial actions.
-  assert.equal(pair[0].info.rects.length,pair[1].info.rects.length);
-  for(let i=0;i<pair[0].info.rects.length;i++)for(const axis of ['x','y','width','height'])assert.ok(Math.abs(pair[0].info.rects[i][axis]-pair[1].info.rects[i][axis])<=1,'No geometric redesign '+url+' '+axis);
+   // The project showcase is intentionally expanded. Compare its own geometry
+   // absolutely, then normalize downstream vertical positions by its measured
+   // height delta. All remaining page geometry must stay invariant.
+   assert.equal(pair[0].info.rects.length,pair[1].info.rects.length);
+   const projectDelta=Number.isFinite(pair[0].info.projectSectionBottom)&&Number.isFinite(pair[1].info.projectSectionBottom)?pair[1].info.projectSectionBottom-pair[0].info.projectSectionBottom:0;
+   for(let i=0;i<pair[0].info.rects.length;i++){
+    const beforeRect=pair[0].info.rects[i],afterRect=pair[1].info.rects[i];
+    assert.equal(beforeRect.inProjectSection,afterRect.inProjectSection);
+    for(const axis of ['x','width','height'])assert.ok(Math.abs(beforeRect[axis]-afterRect[axis])<=1,'No geometric redesign '+url+' '+axis);
+    const expectedY=beforeRect.y+(beforeRect.inProjectSection?0:projectDelta);
+    assert.ok(Math.abs(expectedY-afterRect.y)<=1,'No geometric redesign outside approved showroom expansion '+url+' y');
+   }
   report.visual.push({url,width,status:'PASS',before:pair[0],after:pair[1]});delete report.visualPending;await save('journeys.json',report);
  }
  report.status='PASS';console.log(JSON.stringify({status:'PASS',engine,journeys:report.journeys.length,accessibility:report.accessibility.length,visual:report.visual.length}));
