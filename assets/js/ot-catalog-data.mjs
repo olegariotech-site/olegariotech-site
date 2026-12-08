@@ -341,32 +341,32 @@ export const catalog={
       ],
       "link": "https://www.almeidaemileski.adv.br/",
       "cta": "Ver projeto",
-      "thumbnail": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
-      "width": 420,
-      "height": 280,
+      "thumbnail": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v2.webp",
+      "width": 1200,
+      "height": 800,
       "type": "client",
       "category": "Advocacia · escritório jurídico",
       "enabled": true,
       "rank": 40,
       "media": {
-        "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-desktop-v1.webp",
-        "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-mobile-v1.webp",
-        "width": 500,
-        "height": 347,
-        "mobileWidth": 260,
-        "mobileHeight": 564,
+        "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-desktop-v2.webp",
+        "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-mobile-v2.webp",
+        "width": 1440,
+        "height": 1000,
+        "mobileWidth": 780,
+        "mobileHeight": 1688,
         "brand": {
-          "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
-          "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
-          "width": 420,
-          "height": 280,
-          "mobileWidth": 420,
-          "mobileHeight": 280
+          "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v2.webp",
+          "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v2.webp",
+          "width": 1200,
+          "height": 800,
+          "mobileWidth": 1200,
+          "mobileHeight": 800
         },
         "thumbnail": {
-          "src": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
-          "width": 420,
-          "height": 280
+          "src": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v2.webp",
+          "width": 1200,
+          "height": 800
         }
       },
       "segment": "Advocacia · escritório jurídico"
@@ -387,32 +387,32 @@ export const catalog={
       ],
       "link": "https://olegariotech-site.github.io/ot-cardapio-3d/",
       "cta": "Ver demonstração",
-      "thumbnail": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
-      "width": 420,
-      "height": 280,
+      "thumbnail": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v2.webp",
+      "width": 1200,
+      "height": 800,
       "type": "solution",
       "category": "Gastronomia · cardápio digital 3D e AR",
       "enabled": true,
       "rank": 0,
       "media": {
-        "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-desktop-v1.webp",
-        "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-mobile-v1.webp",
-        "width": 520,
-        "height": 361,
-        "mobileWidth": 280,
-        "mobileHeight": 607,
+        "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-desktop-v2.webp",
+        "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-mobile-v2.webp",
+        "width": 1440,
+        "height": 1000,
+        "mobileWidth": 780,
+        "mobileHeight": 1688,
         "brand": {
-          "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
-          "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
-          "width": 420,
-          "height": 280,
-          "mobileWidth": 420,
-          "mobileHeight": 280
+          "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v2.webp",
+          "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v2.webp",
+          "width": 1200,
+          "height": 800,
+          "mobileWidth": 1200,
+          "mobileHeight": 800
         },
         "thumbnail": {
-          "src": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
-          "width": 420,
-          "height": 280
+          "src": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v2.webp",
+          "width": 1200,
+          "height": 800
         }
       },
       "segment": "Gastronomia · cardápio digital 3D e AR"
@@ -433,32 +433,32 @@ export const catalog={
       ],
       "link": "https://olegariotech-site.github.io/ot-sales-pro/",
       "cta": "Ver demonstração",
-      "thumbnail": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
-      "width": 420,
-      "height": 280,
+      "thumbnail": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v2.webp",
+      "width": 1200,
+      "height": 800,
       "type": "solution",
       "category": "Vendas · identidade profissional automotiva",
       "enabled": true,
       "rank": 10,
       "media": {
-        "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-desktop-v1.webp",
-        "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-mobile-v1.webp",
-        "width": 520,
-        "height": 361,
-        "mobileWidth": 280,
-        "mobileHeight": 607,
+        "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-desktop-v2.webp",
+        "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-mobile-v2.webp",
+        "width": 1440,
+        "height": 1000,
+        "mobileWidth": 780,
+        "mobileHeight": 1688,
         "brand": {
-          "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
-          "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
-          "width": 420,
-          "height": 280,
-          "mobileWidth": 420,
-          "mobileHeight": 280
+          "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v2.webp",
+          "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v2.webp",
+          "width": 1200,
+          "height": 800,
+          "mobileWidth": 1200,
+          "mobileHeight": 800
         },
         "thumbnail": {
-          "src": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
-          "width": 420,
-          "height": 280
+          "src": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v2.webp",
+          "width": 1200,
+          "height": 800
         }
       },
       "segment": "Vendas · identidade profissional automotiva"
@@ -675,66 +675,66 @@ export const catalog={
       }
     },
     "almeida-mileski": {
-      "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-desktop-v1.webp",
-      "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-mobile-v1.webp",
-      "width": 500,
-      "height": 347,
-      "mobileWidth": 260,
-      "mobileHeight": 564,
+      "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-desktop-v2.webp",
+      "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-mobile-v2.webp",
+      "width": 1440,
+      "height": 1000,
+      "mobileWidth": 780,
+      "mobileHeight": 1688,
       "brand": {
-        "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
-        "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
-        "width": 420,
-        "height": 280,
-        "mobileWidth": 420,
-        "mobileHeight": 280
+        "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v2.webp",
+        "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v2.webp",
+        "width": 1200,
+        "height": 800,
+        "mobileWidth": 1200,
+        "mobileHeight": 800
       },
       "thumbnail": {
-        "src": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v1.webp",
-        "width": 420,
-        "height": 280
+        "src": "/assets/img/projetos/almeida-mileski/almeida-mileski-brand-v2.webp",
+        "width": 1200,
+        "height": 800
       }
     },
     "ot-gastro-lab": {
-      "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-desktop-v1.webp",
-      "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-mobile-v1.webp",
-      "width": 520,
-      "height": 361,
-      "mobileWidth": 280,
-      "mobileHeight": 607,
+      "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-desktop-v2.webp",
+      "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-mobile-v2.webp",
+      "width": 1440,
+      "height": 1000,
+      "mobileWidth": 780,
+      "mobileHeight": 1688,
       "brand": {
-        "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
-        "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
-        "width": 420,
-        "height": 280,
-        "mobileWidth": 420,
-        "mobileHeight": 280
+        "desktop": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v2.webp",
+        "mobile": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v2.webp",
+        "width": 1200,
+        "height": 800,
+        "mobileWidth": 1200,
+        "mobileHeight": 800
       },
       "thumbnail": {
-        "src": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v1.webp",
-        "width": 420,
-        "height": 280
+        "src": "/assets/img/projetos/ot-gastro-lab/ot-gastro-lab-brand-v2.webp",
+        "width": 1200,
+        "height": 800
       }
     },
     "ot-sales-pro": {
-      "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-desktop-v1.webp",
-      "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-mobile-v1.webp",
-      "width": 520,
-      "height": 361,
-      "mobileWidth": 280,
-      "mobileHeight": 607,
+      "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-desktop-v2.webp",
+      "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-mobile-v2.webp",
+      "width": 1440,
+      "height": 1000,
+      "mobileWidth": 780,
+      "mobileHeight": 1688,
       "brand": {
-        "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
-        "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
-        "width": 420,
-        "height": 280,
-        "mobileWidth": 420,
-        "mobileHeight": 280
+        "desktop": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v2.webp",
+        "mobile": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v2.webp",
+        "width": 1200,
+        "height": 800,
+        "mobileWidth": 1200,
+        "mobileHeight": 800
       },
       "thumbnail": {
-        "src": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v1.webp",
-        "width": 420,
-        "height": 280
+        "src": "/assets/img/projetos/ot-sales-pro/ot-sales-pro-brand-v2.webp",
+        "width": 1200,
+        "height": 800
       }
     }
   }
