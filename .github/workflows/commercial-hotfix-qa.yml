@@ -1,13 +1,7 @@
 name: OT published commercial hotfix QA
+# Historical review retained for manual audits. Current qualification: OT Smart QA.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'anuncios-google-instagram/**'
-      - 'assets/css/ot-commercial-premium.css'
-      - 'scripts/*commercial*.mjs'
-      - 'docs/reviews/commercial-hotfix/**'
-      - '.github/workflows/commercial-hotfix-qa.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

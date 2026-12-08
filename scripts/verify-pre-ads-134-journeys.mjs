@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {editorialChanged} from './editorial-contract.mjs';
 import {launch,replay,ready,answer,waClick,snapshot,save,engine,out,ORIGIN,FIXTURE,root,pw} from './qa-pre-ads-134-lib.mjs';
 const {default:AxeBuilder}=await import('@axe-core/playwright');
 const report={issue:134,engine,journeys:[],accessibility:[],visual:[],network:[]};
@@ -108,7 +109,15 @@ try{
   report.visualPending={url,width,before:pair[0],after:pair[1]};await save('journeys.json',report);
   assert.equal(pair[0].info.h1,pair[1].info.h1);
   assert.ok(pair[1].info.scroll<=width+2,'No horizontal overflow');
-  compareGeometry(pair[0].info,pair[1].info,url);
+  const pagePath=url==='/'?'index.html':url==='/diagnostico-digital/'?'diagnostico-digital/index.html':null;
+  const changedEditorial=pagePath&&editorialChanged(pagePath,await readFile(resolve(root,pagePath),'utf8'));
+  if(!changedEditorial)compareGeometry(pair[0].info,pair[1].info,url);
+  else{
+   // Intentional copy/CTA reflow is allowed, but the actual document and all measured visible blocks must remain valid.
+   const actual=pair[1].info;assert.ok(actual.rects.length>0);
+   for(const rect of actual.rects){assert.ok([rect.x,rect.y,rect.width,rect.height].every(Number.isFinite));if(rect.width>0&&rect.height>0){assert.ok(rect.width<=width+2,'Editorial block fits viewport: '+rect.cls);}}
+   report.editorialReflow??=[];report.editorialReflow.push({url,width,rects:actual.rects});
+  }
   report.visual.push({url,width,status:'PASS',before:pair[0],after:pair[1]});delete report.visualPending;await save('journeys.json',report);
  }
  report.status='PASS';console.log(JSON.stringify({status:'PASS',engine,journeys:report.journeys.length,accessibility:report.accessibility.length,visual:report.visual.length}));

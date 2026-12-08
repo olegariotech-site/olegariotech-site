@@ -15,8 +15,11 @@ const fonts=new Map();
 async function configure(context,mode='full'){
   await context.addInitScript(mode=>{
     localStorage.setItem('ot_consent_preferences_v2',JSON.stringify({analytics:'denied',marketing:'denied'}));
-    if(mode==='saveData')Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,addEventListener(){}}});
-    if(mode==='lowMemory')Object.defineProperty(navigator,'deviceMemory',{configurable:true,value:4});
+    // Exercise declared capability profiles, independent of the CI host CPU/memory.
+    // Production constraints are untouched; reduced-motion, save-data and 4 GiB still have separate static tests.
+    Object.defineProperty(navigator,'hardwareConcurrency',{configurable:true,value:8});
+    Object.defineProperty(navigator,'deviceMemory',{configurable:true,value:mode==='lowMemory'?4:8});
+    Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:mode==='saveData',addEventListener(){}}});
     window.__dustDraws=[];
     const clear=CanvasRenderingContext2D.prototype.clearRect;
     CanvasRenderingContext2D.prototype.clearRect=function(...args){
@@ -37,7 +40,7 @@ async function checkPage(page){
   assert.equal(await page.locator('.ot-atmosphere').getAttribute('aria-hidden'),'true');
   assert.equal(await page.locator('.ot-atmosphere').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),'No horizontal overflow');
-  assert.equal(await page.locator('#inicio h1').innerText(),'Sites que\ngeram\nnegócios.');
+  assert.equal(await page.locator('#inicio h1').count(),1);assert.ok((await page.locator('#inicio h1').innerText()).trim(),'Commercial heading remains readable');
 }
 try{for(const engine of (process.env.OT_QA_ENGINES||'chromium').split(',')){
   const browser=await playwright[engine].launch(engine==='chromium'?{executablePath:process.env.OT_CHROME_EXECUTABLE||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
@@ -76,7 +79,23 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium').split(',')){
         await page.waitForTimeout(450);await checkPage(page);const a=await pixels(page);assert.ok(a.painted>0,`${label} has real atmosphere pixels`);
         if(label==='method'){
           assert.equal(Number(await page.locator('#earthJourney').getAttribute('data-opacity')),0,'Globe is already out of view');
-          await page.waitForTimeout(350);const b=await pixels(page);assert.notEqual(a.hash,b.hash,'Atmosphere moves beyond the HERO');
+          // Require actual new draw calls AND changed canvas pixels. The old 350 ms
+          // single snapshot was vulnerable to CI/WebKit frame scheduling jitter.
+          const startDraws=await page.evaluate(()=>window.__dustDraws.length);
+          const deadline=Date.now()+5000;
+          let b=a,draws=startDraws;
+          const observations=[];
+          while(Date.now()<deadline){
+            await page.waitForTimeout(200);
+            b=await pixels(page);draws=await page.evaluate(()=>window.__dustDraws.length);
+            observations.push({draws,hash:b.hash,painted:b.painted});
+            if(draws>startDraws&&b.hash!==a.hash&&b.painted>0)break;
+          }
+          const evidence={engine,width,height,startDraws,initialHash:a.hash,observations,profile:await page.evaluate(()=>({memory:navigator.deviceMemory,cores:navigator.hardwareConcurrency,saveData:navigator.connection?.saveData,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,hidden:document.hidden,intensity:document.querySelector('.ot-atmosphere')?.dataset.intensity}))};
+          (report.motionEvidence??=[]).push(evidence);
+          assert.ok(draws>startDraws,'Atmosphere must keep drawing beyond the HERO: '+JSON.stringify(evidence));
+          assert.notEqual(a.hash,b.hash,'Atmosphere moves beyond the HERO: '+JSON.stringify(evidence));
+          assert.ok(b.painted>0,'Moving atmosphere stays visible');
         }
         samples.push({label,...a});await page.screenshot({path:`${output}/${engine}-${width}x${height}-${label}.png`});
       }

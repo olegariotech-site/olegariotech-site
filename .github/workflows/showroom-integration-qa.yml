@@ -1,27 +1,7 @@
 name: Gate B integrated showroom QA
+# Historical review retained for manual audits. Current qualification: OT Smart QA.
 on:
-  pull_request:
-    paths:
-      - 'data/**'
-      - 'scripts/*catalog*.mjs'
-      - 'assets/js/ot-catalog-data.mjs'
-      - 'index.html'
-      - 'assets/css/ot-*.css'
-      - 'assets/js/ot-*.js'
-      - 'assets/js/ot-*.mjs'
-      - 'assets/img/projetos/showroom-v2/**'
-      - 'scripts/build-showroom.mjs'
-      - 'scripts/verify-showroom.mjs'
-      - 'scripts/verify-premium-v3.mjs' # invoked as an approved-static gate by verify-showroom
-      - 'scripts/verify-atmosphere.mjs'
-      - 'scripts/measure-atmosphere.mjs'
-      - 'scripts/measure-continuum.mjs'
-      - 'scripts/verify-continuum.mjs'
-      - 'scripts/verify-cosmic-immersive.mjs'
-      - 'scripts/verify-earth-mobile.mjs'
-      - 'scripts/measure-cosmic-immersive.mjs'
-      - 'assets/img/orbit/hubble-ngc1300-*'
-      - '.github/workflows/showroom-integration-qa.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

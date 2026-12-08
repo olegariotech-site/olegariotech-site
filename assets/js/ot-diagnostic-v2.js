@@ -51,7 +51,7 @@
   function show(i,shouldScroll=true){
     if(advanceTimer!==null){clearTimeout(advanceTimer);advanceTimer=null;}
     current=Math.max(0,Math.min(i,steps.length-1));
-    steps.forEach((s,idx)=>s.classList.toggle('active',idx===current));
+    steps.forEach((s,idx)=>{s.classList.toggle('active',idx===current);s.querySelectorAll('.opt').forEach(o=>o.disabled=idx!==current);});
     const answered=Math.min(current,5);
     if(bar) bar.style.width=((answered/5)*100)+'%';
     if(progress){
@@ -123,6 +123,7 @@
     Object.keys(scores).forEach(k=>scores[k]=null);
     document.querySelectorAll('.opt.selected').forEach(o=>o.classList.remove('selected'));
     const f=document.getElementById('nomeNegocio');if(f)f.value='';
+    document.getElementById('actionPlan')?.replaceChildren();
     renderSignals();
     updateLiveState();
     show(0);
@@ -132,6 +133,7 @@
     group.addEventListener('click',e=>{
       const btn=e.target.closest('.opt');
       if(!btn||group.closest('.step')!==steps[current]||advanceTimer!==null)return;
+      group.querySelectorAll('.opt').forEach(o=>o.disabled=true);
       group.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
       btn.classList.add('selected');
       const value=btn.dataset.value||btn.textContent.trim();

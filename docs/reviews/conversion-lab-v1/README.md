@@ -1,8 +1,8 @@
-# OT Conversion Lab V1 — proposta inicial
+# OT Conversion Lab V1 — oferta principal e Business Scan
 
-Base imutável: 817d9f3aff09edded1b622340d76d77b3e00dafe.
+Base atual: f254fb35110cdbf1c2b7945f23f42b6201696358 (Architecture Freedom / Smart QA). Criação de sites como oferta principal; consultoria de crescimento complementar. CTA direto pelo WhatsApp; diagnóstico opcional, sem cadastro obrigatório; três ações derivadas das respostas. Cinco perguntas, chaves, pontuação e mensuração existentes mantidas. Não há auditoria externa nem promessa de faturamento. FAQ visível e dados estruturados alinhados. Sem alegação de tempo de conclusão não medido.
 
-Criação de sites é a oferta principal; consultoria de crescimento é complementar. CTA direto para proposta pelo WhatsApp; diagnóstico opcional, sem cadastro obrigatório; plano de três ações derivadas das respostas. Cinco perguntas e eventos existentes mantidos. Não há auditoria externa ou promessa de faturamento. Consentimento, metadados, vitrine e Analytics preservados. Nenhum novo rastreador.
+## Homologação
+Smart QA deve passar no candidato, com CodeQL, catálogo, experiência visual, mensuração e consentimento. Smoke verifica três ações, conclusão sem nome e conteúdo correspondente na mensagem WhatsApp interceptada. Nenhum contato real é disparado. Cliques físicos repetidos são bloqueados durante o avanço; as opções voltam a ficar habilitadas na etapa ativa. Vídeo depende de gravação real; simulador e redução para quatro perguntas ficam para fase posterior. Sem alteração de campanha ou orçamento.
 
-## Gates pendentes antes do merge
-Os contratos históricos congelam bytes e geometria da interface anterior. Esta PR é draft: revisar os deltas autorizados sem desabilitar proteções, preservar controles negativos, validar a interface real em Chromium/Firefox/WebKit desktop e mobile, cinco respostas, conclusão sem nome, reinício, cliques rápidos, três ações, WhatsApp e contexto UTM, consentimento concedido/negado, ausência de contato real nos testes e overflow. O vídeo depende da gravação real; simulador e redução para quatro perguntas exigem próxima etapa. Não alterar campanha ou gasto.
+Preservar motores visuais e mídias originais. Sem merge antes da aprovação do gate.
