@@ -5,6 +5,7 @@ import {readFile,stat,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as pw from 'playwright';
+import {hostWithin,isCollectorHost} from './qa-hostname.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const out=process.env.OT_SMOKE_OUTPUT||'/tmp/ot-smart-smoke';await mkdir(out,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.mp3':'audio/mpeg','.mp4':'video/mp4'};
@@ -17,7 +18,11 @@ const server=createServer(async(req,res)=>{try{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const engine=process.env.OT_QA_ENGINES||'chromium',report=[];
 const browser=await pw[engine].launch();
-const tracker=url=>{const u=new URL(url);return /(^|\.)(googletagmanager\.com|google-analytics\.com|doubleclick\.net|facebook\.net)$/.test(u.hostname)||(u.hostname.endsWith('facebook.com')&&u.pathname.startsWith('/tr'));};
+const tracker=url=>{const u=new URL(url);return isCollectorHost(u.hostname)||hostWithin(u.hostname,'googletagmanager.com')||hostWithin(u.hostname,'facebook.net');};
+assert.equal(tracker('https://www.facebook.com/tr'),true);
+assert.equal(tracker('https://notfacebook.com/tr'),false);
+assert.equal(tracker('https://www.google-analytics.com/g/collect'),true);
+assert.equal(tracker('https://google-analytics.com.example.org/g/collect'),false);
 async function visit(path,width){
  const context=await browser.newContext({viewport:{width,height:width<768?844:900},reducedMotion:'reduce',serviceWorkers:'block'});
  const blocked=[],errors=[],missing=[];
