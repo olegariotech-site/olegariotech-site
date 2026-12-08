@@ -62,7 +62,10 @@ try{
   await b.locator('header a[aria-label*="página inicial"]').filter({visible:true}).first().click();await b.waitForURL(u=>u.pathname==='/');await navigated(b);
   await observed('page_view','home-return',1);assert.equal(new URL(b.url()).searchParams.get('utm_source'),'google');
   report.phase='internal-diagnostic';labelPage(b,'diagnostic-return');
-  await b.locator('#inicio .btn-primary').click();await b.waitForURL(u=>u.pathname==='/diagnostico-digital/');await navigated(b);
+  const diagnosticCTA=b.locator('#inicio .hero-actions a[href]').filter({visible:true});
+  const targets=await diagnosticCTA.evaluateAll(links=>links.map(link=>new URL(link.href).pathname));
+  assert.equal(targets.filter(path=>path==='/diagnostico-digital/').length,1,'Exactly one visible hero diagnostic route');
+  await b.locator('#inicio .hero-actions a[href*="/diagnostico-digital/"]').click();await b.waitForURL(u=>u.pathname==='/diagnostico-digital/');await navigated(b);
   await observed('page_view','diagnostic-return',1);await answer(b);assert.ok((await waClick(b)).includes(FIXTURE));
   for(const event of ['diagnostico_inicio','diagnostico_concluido','click_whatsapp'])await observed(event,'diagnostic-return',1);
   await settled(report,2000);
