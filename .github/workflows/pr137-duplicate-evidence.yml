@@ -1,8 +1,7 @@
 name: OT PR 137 duplicate event evidence
+# Historical review retained for manual audits. Current qualification: OT Smart QA.
 on:
-  pull_request:
-    branches: [main]
-    paths: ['scripts/inspect-ga4-duplicate-137.mjs', '.github/workflows/pr137-duplicate-evidence.yml']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

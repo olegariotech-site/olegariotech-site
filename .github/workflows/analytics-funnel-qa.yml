@@ -1,11 +1,7 @@
 name: OT analytics funnel QA (Issue 126)
+# Historical review retained for manual audits. Current qualification: OT Smart QA.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'assets/js/ot-analytics-core.js'
-      - 'scripts/verify-analytics-funnel.mjs'
-      - '.github/workflows/analytics-funnel-qa.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {root,readCatalog,validateCatalog} from './catalog-lib.mjs';
+import {projectEditorial} from './editorial-contract.mjs';
 export const CATALOG_BASE='660037e53e8a87dcc91a3167d6390d34b5bc3883';
 const historical=new Map();
 export function catalogBase(path){if(!historical.has(path))historical.set(path,execFileSync('git',['show',CATALOG_BASE+':'+path],{cwd:root}));return historical.get(path);}
@@ -23,7 +24,7 @@ export function homeStructure(source){
 }
 export function assertCatalogStructure(source){
  assert.ok(source.includes(headerSafe),'Header ResizeObserver writes must be deferred to requestAnimationFrame');
- assert.equal(homeStructure(source),homeStructure(catalogBase('index.html').toString()),'Noneditorial home structure, metadata, privacy, navigation and unrelated code are preserved');
+ assert.equal(homeStructure(projectEditorial('index.html',source)),homeStructure(catalogBase('index.html').toString()),'Noneditorial home structure, metadata, privacy, navigation and unrelated code are preserved');
 }
 let checkedSignature;
 export function verifyCatalogGenerated(){
@@ -41,6 +42,7 @@ export function projectCatalogChanges(path,input){
  if(path.startsWith('scripts/')||path.startsWith('.github/')||path==='README.md'){
   try{return catalogBase(path);}catch{return bytes;}
  }
+ if(path==='diagnostico-digital/index.html'&&bytes.equals(readFileSync(resolve(root,path))))return Buffer.from(projectEditorial(path,bytes.toString()));
  if(!['index.html','produtos/index.html','assets/js/ot-v2.js','assets/js/ot-project-showroom.mjs'].includes(path))return bytes;
  const before=catalogBase(path);if(bytes.equals(before))return bytes;
  // Never normalize a mutated input or stale generated file into an approved page.

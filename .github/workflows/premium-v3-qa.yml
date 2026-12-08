@@ -1,28 +1,12 @@
 name: OT V3 controlled review QA
+# Historical review retained for manual audits. Current qualification: OT Smart QA.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'data/**'
-      - 'scripts/*catalog*.mjs'
-      - 'assets/js/ot-catalog-data.mjs'
-      - 'index.html'
-      - 'assets/css/ot-premium-v3.css'
-      - 'assets/css/ot-consent.css'
-      - 'assets/js/ot-analytics*.js'
-      - 'assets/js/ot-mobile-v3.js'
-      - 'assets/js/ot-v2.js'
-      - 'assets/js/ot-project-showroom.mjs'
-      - 'assets/img/projetos/featured-v3/**'
-      - 'scripts/*premium-v3*.mjs'
-      - 'assets/css/ot-mobile-v3.css'
-      - 'assets/css/ot-footer-v4.css'
-      - '.github/workflows/premium-v3-qa.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   regression:
-    # Playwright 1.56.1 requires a supported Linux image; ubuntu-latest moved to Ubuntu 26.04.
+    # Use the same pinned Playwright version as Gate B and pre-Ads QA.
     runs-on: ubuntu-24.04
     # Setup and artifact transfer share this infrastructure budget; browser assertions/limits are unchanged.
     timeout-minutes: 40
@@ -35,7 +19,7 @@ jobs:
           node-version: '22'
       - name: Install QA tools only
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1 @axe-core/playwright@4.10.2
+          npm install --no-save --package-lock=false playwright@1.62.1 @axe-core/playwright@4.10.2
           npx playwright install --with-deps chromium firefox webkit
       - name: Check generated showroom and JavaScript
         run: |
@@ -61,7 +45,7 @@ jobs:
         run: |
           git worktree add --detach "$OT_V3_BEFORE_DIR" d89b56b546d1ec26e3ea4232b8e9eef642e2a810
           node scripts/verify-premium-v3-final.mjs
-      - name: Diagnose WebKit 1366 with the Gate B engine after a failed qualification
+      - name: Collect isolated WebKit 1366 evidence after a failed qualification
         if: ${{ failure() }}
         env:
           OT_QA_ENGINES: webkit
