@@ -1,8 +1,7 @@
 name: OT PR 137 prior evidence recovery
+# Historical review retained for manual audits. Current qualification: OT Smart QA.
 on:
-  pull_request:
-    branches: [main]
-    paths: ['scripts/summarize-pr137-artifacts.mjs', '.github/workflows/pr137-evidence-recovery.yml']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

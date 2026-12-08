@@ -1,0 +1,251 @@
+name: OT Smart QA
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      catalog: ${{ steps.scope.outputs.catalog }}
+      visual: ${{ steps.scope.outputs.visual }}
+      measurement: ${{ steps.scope.outputs.measurement }}
+      performance: ${{ steps.scope.outputs.performance }}
+      commercial: ${{ steps.scope.outputs.commercial }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false parse5@7.3.0
+      - id: scope
+        env:
+          OT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          OT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          OT_EVENT: ${{ github.event_name }}
+        run: node scripts/ot-smart-scope.mjs --classify
+      - name: Generated catalog and current JavaScript syntax
+        run: |
+          node scripts/build-showroom.mjs --check
+          git ls-files -z -- 'assets/js/*.js' 'assets/js/*.mjs' 'scripts/*.mjs' | xargs -0 -n 1 node --check
+  smoke:
+    needs: scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Current site, navigation, privacy and diagnostic
+        env:
+          OT_QA_ENGINES: ${{ matrix.engine }}
+        run: node scripts/verify-smart-smoke.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ot-smoke-${{ matrix.engine }}
+          path: /tmp/ot-smart-smoke
+          retention-days: 14
+  catalog:
+    needs: scope
+    if: needs.scope.outputs.catalog == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1 @axe-core/playwright@4.10.2
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Catalog integrity and invalid input controls
+        run: node scripts/verify-catalog.mjs --behavior
+      - name: Actual and extended catalog behavior
+        env:
+          OT_QA_ENGINES: ${{ matrix.engine }}
+        run: node scripts/verify-catalog-browser.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ot-catalog-smart-${{ matrix.engine }}
+          path: /tmp/ot-catalog-qa
+          retention-days: 14
+  visual:
+    needs: scope
+    if: needs.scope.outputs.visual == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Earth rotation, fallback and lifecycle
+        env:
+          OT_QA_ENGINES: ${{ matrix.engine }}
+          OT_EARTH_VIDEO: '0'
+        run: node scripts/verify-earth-mobile.mjs
+      - name: Particle motion, audio and reduced motion
+        env:
+          OT_QA_ENGINES: ${{ matrix.engine }}
+        run: node scripts/verify-atmosphere.mjs
+      - name: Full scroll and immersive scene
+        env:
+          OT_QA_ENGINES: ${{ matrix.engine }}
+        run: node scripts/verify-cosmic-immersive.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ot-visual-smart-${{ matrix.engine }}
+          path: |
+            /tmp/ot-v261-earth
+            /tmp/ot-v21-atmosphere
+            /tmp/ot-v23-qa
+          retention-days: 14
+  measurement:
+    needs: scope
+    if: needs.scope.outputs.measurement == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1 @axe-core/playwright@4.10.2
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - run: |
+          node scripts/verify-qa-hostname.mjs
+          node scripts/verify-consent-timeline-137.mjs
+      - name: Real SDK with intercepted collection
+        env:
+          OT_134_ENGINE: ${{ matrix.engine }}
+        run: node scripts/verify-pre-ads-134-real.mjs
+      - name: Revocation and reauthorization
+        env:
+          OT_134_ENGINE: ${{ matrix.engine }}
+        run: node scripts/verify-ga4-consent-137.mjs
+      - name: Late scripts and collection race protection
+        env:
+          OT_134_ENGINE: ${{ matrix.engine }}
+        run: node scripts/verify-ga4-resource-gates-137.mjs
+      - name: Paid and organic journeys
+        env:
+          OT_134_ENGINE: ${{ matrix.engine }}
+        run: node scripts/verify-pre-ads-134-journeys.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ot-measurement-smart-${{ matrix.engine }}
+          path: /tmp/ot-pre-ads-134
+          retention-days: 14
+  commercial:
+    needs: scope
+    if: needs.scope.outputs.commercial == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1 @axe-core/playwright@4.10.2
+          npx playwright install --with-deps chromium
+      - name: Local SEO and commercial navigation
+        run: node scripts/verify-local-pages.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ot-commercial-smart
+          path: /tmp/ot-seo-local-qa
+          retention-days: 14
+  performance:
+    needs: scope
+    if: needs.scope.outputs.performance == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [webgl, canvas2d]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Equivalent complete-home rendering measurements
+        env:
+          OT_V23_RENDERER: ${{ matrix.renderer }}
+          OT_V23_BASELINE_REF: ${{ github.event.pull_request.base.sha || '817d9f3aff09edded1b622340d76d77b3e00dafe' }}
+        run: node scripts/measure-cosmic-immersive.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ot-performance-smart-${{ matrix.renderer }}
+          path: /tmp/ot-v23-performance
+          retention-days: 14
+  gate:
+    name: OT release gate
+    if: always()
+    needs: [scope, smoke, catalog, visual, measurement, commercial, performance]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          SCOPE: ${{ needs.scope.result }}
+          SMOKE: ${{ needs.smoke.result }}
+          CATALOG: ${{ needs.catalog.result }}
+          VISUAL: ${{ needs.visual.result }}
+          MEASUREMENT: ${{ needs.measurement.result }}
+          COMMERCIAL: ${{ needs.commercial.result }}
+          PERFORMANCE: ${{ needs.performance.result }}
+          WANT_CATALOG: ${{ needs.scope.outputs.catalog }}
+          WANT_VISUAL: ${{ needs.scope.outputs.visual }}
+          WANT_MEASUREMENT: ${{ needs.scope.outputs.measurement }}
+          WANT_COMMERCIAL: ${{ needs.scope.outputs.commercial }}
+          WANT_PERFORMANCE: ${{ needs.scope.outputs.performance }}
+        run: |
+          node -e 'const e=process.env;const a=require("node:assert/strict");a.equal(e.SCOPE,"success");a.equal(e.SMOKE,"success");for(const k of ["CATALOG","VISUAL","MEASUREMENT","COMMERCIAL","PERFORMANCE"]){a.ok(["true","false"].includes(e["WANT_"+k]));a.equal(e[k],e["WANT_"+k]==="true"?"success":"skipped",k);}console.log("OT release gate PASS");'

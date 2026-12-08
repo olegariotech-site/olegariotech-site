@@ -1,8 +1,7 @@
 name: OT PR 137 causal consent proof
+# Historical review retained for manual audits. Current qualification: OT Smart QA.
 on:
-  pull_request:
-    branches: [main]
-    paths: ['scripts/**', 'assets/js/ot-analytics*.js', 'assets/js/ot-google-measurement.js', '.github/workflows/consent-causal-137.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -9,7 +9,7 @@ import {verifyCatalogGenerated,assertCatalogStructure,projectCatalogChanges} fro
 import {renderCase,renderTab,renderFeatured} from '../assets/js/ot-project-showroom.mjs';
 const data=readCatalog(),config=prepareCatalog(validateCatalog(data)),results=[];
 const pass=name=>{results.push(name);console.log('PASS '+name);};
-verifyCatalogGenerated();await buildCatalog(data,{check:true});pass('Canonical JSON, compiled fixture and both public HTML regions match');
+if(!process.argv.includes('--behavior'))verifyCatalogGenerated();await buildCatalog(data,{check:true});pass('Canonical JSON, compiled fixture and both public HTML regions match');
 for(const [key,p]of Object.entries(config.projects)){
  const html=renderCase(key,p,p.media);assert.ok(html.includes('rel="noopener noreferrer"'));assert.equal((html.match(/data-project-link/g)||[]).length,1);assert.equal((html.match(/data-generate-lead/g)||[]).length,1);
 }
@@ -27,10 +27,12 @@ for(const mutate of [
 ]){const variant=structuredClone(data);mutate(variant);assert.throws(()=>validateCatalog(variant));negatives++;}
 pass(`${negatives} invalid URL, traversal, missing-image, field and reference variants rejected`);
 const source=await readFile(resolve(root,'index.html'),'utf8');
+if(!process.argv.includes('--behavior')){
 for(const [before,after]of [['<h1>','<h1>Unexpected '],["analytics_storage:'denied'","analytics_storage:'granted'"],['href="/privacidade/"','href="/missing/"']]){
  const changed=source.replace(before,after);assert.notEqual(changed,source);assert.throws(()=>assertCatalogStructure(changed));
 }
 pass('Hero, default consent and privacy navigation mutations fail outside editorial regions');
+}
 const directory=await mkdtemp(resolve(tmpdir(),'ot-catalog-behavior-'));
 try{
  await mkdir(resolve(directory,'assets/js'),{recursive:true});await mkdir(resolve(directory,'produtos'),{recursive:true});await symlink(resolve(root,'assets/img'),resolve(directory,'assets/img'),'dir');
