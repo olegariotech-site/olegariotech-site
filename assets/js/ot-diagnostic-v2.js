@@ -10,6 +10,7 @@
   const scores={presenca:null,site:null,google:null,whatsapp:null,dados:null};
   const phone='5511912459144';
   let current=0;
+  let advanceTimer=null;
 
   const scoreMap={
     estrutura:{
@@ -48,8 +49,9 @@
   };
 
   function show(i,shouldScroll=true){
+    if(advanceTimer!==null){clearTimeout(advanceTimer);advanceTimer=null;}
     current=Math.max(0,Math.min(i,steps.length-1));
-    steps.forEach((s,idx)=>s.classList.toggle('active',idx===current));
+    steps.forEach((s,idx)=>{s.classList.toggle('active',idx===current);s.querySelectorAll('.opt').forEach(o=>o.disabled=idx!==current);});
     const answered=Math.min(current,5);
     if(bar) bar.style.width=((answered/5)*100)+'%';
     if(progress){
@@ -121,6 +123,7 @@
     Object.keys(scores).forEach(k=>scores[k]=null);
     document.querySelectorAll('.opt.selected').forEach(o=>o.classList.remove('selected'));
     const f=document.getElementById('nomeNegocio');if(f)f.value='';
+    document.getElementById('actionPlan')?.replaceChildren();
     renderSignals();
     updateLiveState();
     show(0);
@@ -129,13 +132,14 @@
   document.querySelectorAll('.opts').forEach(group=>{
     group.addEventListener('click',e=>{
       const btn=e.target.closest('.opt');
-      if(!btn)return;
+      if(!btn||group.closest('.step')!==steps[current]||advanceTimer!==null)return;
+      group.querySelectorAll('.opt').forEach(o=>o.disabled=true);
       group.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
       btn.classList.add('selected');
       const value=btn.dataset.value||btn.textContent.trim();
       answers[group.dataset.name]=value;
       applyScore(group.dataset.name,value);
-      setTimeout(next,180);
+      advanceTimer=setTimeout(()=>{advanceTimer=null;next();},180);
     });
   });
 
@@ -143,7 +147,17 @@
     return String(value).replace(/[&<>'"]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[s]));
   }
 
+  const actionOptions={
+    site:['Defina a oferta principal e organize uma página com serviços, provas reais e contato direto.','Revise a abertura do site, os exemplos de trabalho e os botões de contato em um celular.'],
+    google:['Atualize o Perfil da Empresa no Google, com endereço, horário, fotos e serviços corretos.','Revise as buscas locais pelas quais clientes podem encontrar seus serviços.'],
+    whatsapp:['Configure uma mensagem de boas-vindas e um caminho simples de atendimento no WhatsApp Business.','Registre a origem dos contatos e acompanhe o tempo de resposta.'],
+    dados:['Registre semanalmente contatos recebidos, propostas enviadas e vendas fechadas.','Compare os canais de captação e acompanhe quais realmente geram oportunidades.']
+  };
+  function recommendedActions(){
+    return Object.keys(actionOptions).map((key,index)=>({key,index,score:scores[key]??0})).sort((a,b)=>a.score-b.score||a.index-b.index).slice(0,3).map(({key,score})=>actionOptions[key][score>=4?1:0]);
+  }
   function finish(){
+    if(current!==5||!['objetivo','estrutura','google','whatsapp','dados'].every(key=>answers[key]))return;
     const name=(document.getElementById('nomeNegocio')?.value||'').trim();
     answers.nome=name||'Ainda não informado';
     const route=routeForResult();
@@ -161,6 +175,10 @@
         'Presença '+(scores.presenca||'—')+'/5 · Site '+(scores.site||'—')+'/5 · Google '+(scores.google||'—')+'/5 · WhatsApp '+(scores.whatsapp||'—')+'/5 · Dados '+(scores.dados||'—')+'/5';
     }
 
+    const plan=document.getElementById('actionPlan');
+    const actions=recommendedActions();
+    if(plan){plan.replaceChildren(...actions.map(action=>{const li=document.createElement('li');li.textContent=action;return li;}));}
+
     const message=[
       'Olá, OT! Concluí o Diagnóstico Digital no site.',
       '',
@@ -173,6 +191,7 @@
       '',
       'Sinais: Presença '+(scores.presenca||'—')+'/5 | Site '+(scores.site||'—')+'/5 | Google '+(scores.google||'—')+'/5 | WhatsApp '+(scores.whatsapp||'—')+'/5 | Dados '+(scores.dados||'—')+'/5',
       'Prioridade inicial: '+route.title,
+      'Ações sugeridas: '+actions.join(' | '),
       '',
       'Quero entender os próximos passos.'
     ].join('\n');

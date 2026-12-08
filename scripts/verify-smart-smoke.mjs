@@ -59,7 +59,12 @@ async function visit(path,width){
    const finish=page.locator('.step.active [data-finish]');if(await finish.count())await finish.click();
    await page.locator('.step.active #waLink').waitFor();
    assert.ok((await page.locator('#priorityTitle').innerText()).trim());
+   if(await page.locator('#actionPlan').count()){
+    const actions=await page.locator('#actionPlan li').allTextContents();assert.equal(actions.length,3);assert.equal(new Set(actions).size,3);assert.ok(actions.every(x=>x.trim().length>20));
+    assert.equal(await page.locator('#nomeNegocio').inputValue(),'','Result available without personal details');
+   }
    const wa=new URL(await page.locator('#waLink').getAttribute('href'));assert.equal(wa.origin,'https://wa.me');assert.equal(wa.pathname,'/5511912459144');assert.ok(wa.searchParams.get('text')?.length);
+   if(await page.locator('#actionPlan').count()){for(const action of await page.locator('#actionPlan li').allTextContents())assert.ok(wa.searchParams.get('text').includes(action),'WhatsApp draft preserves the plan');}
    await page.locator('#waLink').evaluate(a=>a.addEventListener('click',event=>event.preventDefault(),{once:true}));await page.locator('#waLink').click();
    await page.locator('[data-restart]').click();assert.equal(await page.locator('.step.active').getAttribute('data-step'),'0');
   }
