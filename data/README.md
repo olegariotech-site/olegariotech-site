@@ -58,6 +58,7 @@ O cadastro é por arquivo/comandos locais; esta versão não inclui painel admin
 | `media.thumbnail` | Miniatura do seletor: `src`, `width`, `height` |
 | `thumbnail`, `width`, `height` | Miniatura e dimensões usadas pela faixa de provas |
 | `featuredRank`, `featuredImage` | Destaque opcional: ordem e imagem `{src,width,height}`; remova os dois para sair dos destaques |
+| `featuredDescription` | Descrição factual opcional do destaque, exibida como texto editorial, sem formato de depoimento |
 | `testimonial` | Depoimento opcional de cliente: `quote`, `author`, `source`; use somente avaliação real verificável |
 
 Um conceito usa `media.brand` e não se apresenta como cliente. Uma solução própria recebe o rótulo “Solução OT”. Não há exigência de seis itens ou de uma lista fechada de clientes.
