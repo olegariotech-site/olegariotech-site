@@ -11,6 +11,8 @@ on:
       - 'index.html'
       - 'produtos/index.html'
       - 'scripts/*catalog*.mjs'
+      - 'scripts/*editorial*.mjs'
+      - 'diagnostico-digital/**'
       - 'scripts/build-showroom.mjs'
       - '.github/workflows/catalog-qa.yml'
 permissions:
@@ -35,6 +37,7 @@ jobs:
         run: |
           node scripts/build-showroom.mjs --check
           node scripts/verify-catalog.mjs
+          node scripts/verify-editorial-contract.mjs
           node scripts/verify-issue-138-scope.mjs
           node scripts/verify-issue-138.mjs
           node scripts/verify-consent-timeline-137.mjs

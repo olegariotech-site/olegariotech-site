@@ -1,5 +1,6 @@
 import {catalog,featuredOrder} from '../assets/js/ot-catalog-data.mjs';
 import {projectCatalogChanges,verifyCatalogGenerated} from './catalog-contract.mjs';
+import {editorialValues} from './editorial-contract.mjs';
 // Gate B: actual home, canonical copy, complete-home regression and equivalent performance.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -225,7 +226,7 @@ async function scenario(browser,engine,width,height,{reduced=false}={}){
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('response',r=>{if(r.status()===404)notFound.push(r.url())});page.on('request',r=>{if(!r.url().startsWith(base)&&!/https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.url()))external.push(r.url())});
   assert.equal((await page.goto(preview,{waitUntil:'networkidle'})).status(),200);await ready(page);await page.evaluate(()=>document.fonts.ready);await decode(page);
   assert.match(await page.title(),/Olegario Tech/);assert.equal(page.url(),preview);
-  assert.equal(await page.locator('#inicio .hero-sub').innerText(),'Criação de sites profissionais em Valinhos e Campinas, com SEO local, WhatsApp e visão comercial para gerar oportunidades.','SEO hero copy remains correct after ot-v2.js completes');
+  assert.equal(await page.locator('#inicio .hero-sub').innerText(),editorialValues('index.html',source).heroCopy.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&apos;',"'").replaceAll('&#39;',"'"),'Published hero matches its declared editorial content after runtime initialization');
   assert.equal(await page.locator('#solucoes .choice-heading .section-copy').innerText(),'Criamos sites profissionais e páginas de venda para empresas de Valinhos e Campinas. Escolha a situação que mais combina com seu negócio.','SEO solutions copy remains correct after ot-v2.js completes');
   assert.equal(await page.locator('#projetos h2').innerText(),'Prova antes da promessa.');
   assert.equal(await page.locator('#projetos [role=tab]').count(),order.length);assert.equal(await page.locator('.case-rail [role=tab]').count(),order.filter(k=>projects[k].type!=='concept').length);
