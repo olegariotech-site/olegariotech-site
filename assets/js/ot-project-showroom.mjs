@@ -11,7 +11,8 @@ export function renderFeatured(projects,keys=featuredOrder){
     const p=projects[key],review=p.testimonial;
     return `<article class="featured-project" aria-labelledby="featured-${key}">
       <div class="featured-project__visual"><img src="${escapeHTML(p.featuredImage.src)}" alt="" width="${p.featuredImage.width}" height="${p.featuredImage.height}" loading="lazy" decoding="async" fetchpriority="low"></div>
-      <div class="featured-project__body"><span class="featured-project__status">${p.type==='solution'?'Solução OT':'Projeto real'} · ${escapeHTML(p.category)}</span><h3 id="featured-${key}">${escapeHTML(p.title)}</h3>
+      <div class="featured-project__body"><span class="featured-project__status">${p.type==='solution'?'Solução OT':'Projeto real'} · ${escapeHTML(p.category)}</span><h3 id="featured-${key}">${escapeHTML(p.title)}</h3>${p.featuredDescription?`
+      <p class="featured-project__description">${escapeHTML(p.featuredDescription)}</p>`:''}
       ${review?`<figure class="featured-project__review"><blockquote>“${escapeHTML(review.quote)}”</blockquote><figcaption><strong>${escapeHTML(review.author)}</strong><a href="${escapeHTML(review.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ver listagem geral de avaliações da Olegario Tech no Google — ${escapeHTML(review.author)}">Avaliações da OT no Google ↗</a></figcaption></figure>`:''}
       <a class="featured-project__open" data-featured-project="${key}" href="${escapeHTML(p.link)}" target="_blank" rel="noopener noreferrer">Ver projeto <span aria-hidden="true">↗</span></a></div>
     </article>`;

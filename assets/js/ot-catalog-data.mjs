@@ -31,7 +31,7 @@ export const catalog={
       "type": "client",
       "category": "Alimentação · açaí",
       "enabled": true,
-      "rank": 0,
+      "rank": 20,
       "media": {
         "desktop": "/assets/img/projetos/showroom-v2/acai-desktop.webp",
         "mobile": "/assets/img/projetos/showroom-v2/acai-mobile.webp",
@@ -65,6 +65,7 @@ export const catalog={
     "kl": {
       "label": "Projeto real · Transporte e logística",
       "title": "K.L Transporte Express",
+      "featuredDescription": "Presença digital estruturada para o segmento de transporte e logística, com navegação responsiva, solicitação de cotações e integração com WhatsApp.",
       "text": "Estrutura digital criada para transformar buscas locais em pedidos de orçamento e apresentar com clareza uma operação que atende da moto à carreta.",
       "challenge": "Mostrar amplitude operacional sem parecer apenas motoboy e ganhar presença nas buscas locais.",
       "strategy": "Arquitetura comercial + páginas SEO + Google Business + dados + cotação no WhatsApp.",
@@ -85,7 +86,7 @@ export const catalog={
       "type": "client",
       "category": "Transporte e logística",
       "enabled": true,
-      "rank": 10,
+      "rank": 0,
       "media": {
         "desktop": "/assets/img/projetos/showroom-v2/kl-desktop.webp",
         "mobile": "/assets/img/projetos/showroom-v2/kl-mobile.webp",
@@ -107,6 +108,12 @@ export const catalog={
           "height": 144,
           "original": "/assets/img/projetos/kl/caminhao-estrada.webp"
         }
+      },
+      "featuredRank": 20,
+      "featuredImage": {
+        "src": "/assets/img/projetos/showroom-v2/kl-desktop.webp",
+        "width": 1440,
+        "height": 1000
       },
       "segment": "Transporte e logística"
     },
@@ -131,7 +138,7 @@ export const catalog={
       "type": "client",
       "category": "Adega · chopp e delivery",
       "enabled": true,
-      "rank": 20,
+      "rank": 50,
       "media": {
         "desktop": "/assets/img/projetos/showroom-v2/adega-desktop.webp",
         "mobile": "/assets/img/projetos/showroom-v2/adega-mobile.webp",
@@ -294,7 +301,7 @@ export const catalog={
       "type": "client",
       "category": "Varejo local · armazém",
       "enabled": true,
-      "rank": 50,
+      "rank": 40,
       "media": {
         "desktop": "/assets/img/projetos/ripamonti/armazem-ripamonti-site-desktop-v1.webp",
         "mobile": "/assets/img/projetos/ripamonti/armazem-ripamonti-site-mobile-v1.webp",
@@ -316,12 +323,6 @@ export const catalog={
           "height": 101,
           "original": "/assets/img/projetos/ripamonti/armazem-ripamonti-case-cover-v1.webp"
         }
-      },
-      "featuredRank": 20,
-      "featuredImage": {
-        "src": "/assets/img/projetos/featured-v3/ripamonti.webp",
-        "width": 768,
-        "height": 533
       },
       "segment": "Varejo local · armazém"
     },
@@ -347,7 +348,7 @@ export const catalog={
       "type": "client",
       "category": "Advocacia · escritório jurídico",
       "enabled": true,
-      "rank": 40,
+      "rank": 10,
       "media": {
         "desktop": "/assets/img/projetos/almeida-mileski/almeida-mileski-desktop-v2.webp",
         "mobile": "/assets/img/projetos/almeida-mileski/almeida-mileski-mobile-v2.webp",
@@ -531,12 +532,12 @@ export const catalog={
     }
   },
   "order": [
-    "acai",
     "kl",
-    "adega",
-    "advocacia",
     "almeida-mileski",
+    "acai",
+    "advocacia",
     "ripamonti",
+    "adega",
     "ot-gastro-lab",
     "ot-sales-pro",
     "navalha"
@@ -544,7 +545,7 @@ export const catalog={
   "featuredOrder": [
     "acai",
     "advocacia",
-    "ripamonti"
+    "kl"
   ],
   "initial": "kl",
   "media": {

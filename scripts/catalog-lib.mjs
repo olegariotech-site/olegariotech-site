@@ -45,6 +45,7 @@ export function validateCatalog(data,directory=root){
     if(p.type!=='concept')media(p.media,key+'.media',directory);
     media(p.media.brand,key+'.media.brand',directory);image(p.media.thumbnail,key+'.media.thumbnail',directory);
     if(p.featuredRank!==undefined){assert.ok(Number.isFinite(p.featuredRank));assert.notEqual(p.type,'concept','Concepts cannot be featured as client proof');image(p.featuredImage,key+'.featuredImage',directory);}
+    if(p.featuredDescription!==undefined)text(p.featuredDescription,key+'.featuredDescription');
     if(p.testimonial){assert.equal(p.type,'client','Only client records can carry client testimonials');for(const field of ['quote','author'])text(p.testimonial[field],key+'.testimonial.'+field);publicURL(p.testimonial.source,key+'.testimonial.source');}
     if(p.solutionPreview)media(p.solutionPreview,key+'.solutionPreview',directory);
     // The legacy proof rail uses the canonical thumbnail dimensions too.

@@ -7,12 +7,14 @@
 #projetos .featured-project__status{color:var(--ice,#67e8f9);font:400 10px/1.6 'Share Tech Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
 #projetos .featured-project h3{margin:12px 0 24px;font:600 clamp(22px,2.05vw,30px)/1.15 'Space Grotesk',sans-serif;letter-spacing:-.035em;text-wrap:balance}
 #projetos .featured-project__review{display:flex;flex:1;flex-direction:column;margin:0;padding:0;border:0;background:none}
+#projetos .featured-project__description{margin:0 0 24px;color:var(--text,#f3f4ff);font:400 14px/1.7 Inter,sans-serif}
 #projetos .featured-project__review blockquote{margin:0 0 20px;color:var(--text,#f3f4ff);font:400 14px/1.7 Inter,sans-serif}
 #projetos .featured-project__review figcaption{display:grid;gap:4px;margin-top:auto;padding-bottom:24px;font:400 11px/1.6 Inter,sans-serif;color:var(--muted,#aeb5ca)}
 #projetos .featured-project__review figcaption strong{color:var(--text,#f3f4ff);font-weight:500}
 #projetos .featured-project__review figcaption a{width:fit-content;color:var(--muted,#aeb5ca);text-decoration:underline;text-underline-offset:4px;min-height:24px;padding-block:4px}
 #projetos .featured-project__open{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.12);min-height:48px;padding-top:12px;color:var(--ice,#67e8f9);font:600 13px/1.5 Inter,sans-serif;transition:color 180ms ease}
 #projetos .featured-project__open span{font-size:20px;font-weight:400}
+@media(min-width:1101px){#projetos .featured-project__open{margin-top:auto}}
 #projetos .featured-project a:focus-visible{outline:2px solid var(--ice,#67e8f9);outline-offset:4px;border-radius:4px}
 @media(hover:hover){#projetos .featured-project__open:hover{color:#fff}#projetos .featured-project__review a:hover{color:var(--ice,#67e8f9)}}
 /* The screen stays the most luminous object. Quiet local surfaces do not replace the cosmic canvas. */
