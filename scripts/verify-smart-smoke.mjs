@@ -51,7 +51,7 @@ async function visit(path,width){
    assert.equal(await page.locator('.ot-atmosphere canvas').count(),1);assert.equal(await page.locator('#earthJourney').count(),1);
    await page.locator('#metodo').scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>scrollY>100),'Scroll works');
    await page.locator('#projetos').scrollIntoViewIfNeeded();const tabs=page.locator('#projetos [role=tab]');assert.ok(await tabs.count()>0);
-   const second=tabs.nth(Math.min(1,(await tabs.count())-1));await second.click();assert.equal(await second.getAttribute('aria-selected'),'true');
+   const second=tabs.nth(Math.min(1,(await tabs.count())-1));const secondKey=await second.getAttribute('data-project');await second.click();await page.waitForFunction(key=>[...document.querySelectorAll('#projetos [role=tab]')].some(tab=>tab.dataset.project===key&&tab.getAttribute('aria-selected')==='true')&&!document.querySelector('#projectStage').hasAttribute('aria-busy'),secondKey);assert.equal(await second.getAttribute('aria-selected'),'true');
   }
   if(path==='/diagnostico-digital/'){
    const count=await page.locator('.step .opts[data-name]').count();assert.ok(count>0);
