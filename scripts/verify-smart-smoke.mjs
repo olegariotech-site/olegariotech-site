@@ -26,8 +26,11 @@ assert.equal(tracker('https://google-analytics.com.example.org/g/collect'),false
 async function visit(path,width){
  const context=await browser.newContext({viewport:{width,height:width<768?844:path==='/'?768:900},reducedMotion:'reduce',serviceWorkers:'block'});
  const blocked=[],errors=[],missing=[];
+ const imageRequests=new Set();
  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin)return route.continue();blocked.push(u.href);return route.abort();});
- const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)missing.push(r.url());});
+ const page=await context.newPage();
+ page.on('request',request=>{if(request.resourceType()==='image')imageRequests.add(new URL(request.url()).pathname);});
+ page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)missing.push(r.url());});
  try{
   const response=await page.goto(origin+path,{waitUntil:'load'});assert.equal(response.status(),200,path);
   await page.waitForFunction(()=>Boolean(window.OTAnalytics));
@@ -66,14 +69,20 @@ async function visit(path,width){
     assert.ok(planet.top>=planet.header+12,'The opening planet clears the fixed header');
     assert.ok(planet.bottom<=planet.height-12,'The opening planet fits the viewport');
    }
+   const openingImages=new Set(imageRequests);
    await page.locator('#solution-tab-presenca').focus();
    await page.keyboard.press('ArrowRight');
    assert.equal(await page.locator('#solution-tab-oferta').getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('#solutionContent').getAttribute('data-solution'),'oferta');
+   const offerImages=await page.locator('#solutionMedia img').evaluateAll(images=>images.map(img=>new URL(img.src).pathname));
+   assert.equal(offerImages.length,2);
+   assert.ok(offerImages.every(path=>!openingImages.has(path)),'Inactive solution previews wait for selection');
    await page.keyboard.press('End');
    assert.equal(await page.locator('#solution-tab-digital').getAttribute('aria-selected'),'true');
    await page.locator('.solution-blueprint__node').last().waitFor();
    assert.equal(await page.locator('#solutionMedia .solution-case h4').innerText(),'Armazém Ripamonti');
+   const caseImage=await page.locator('#solutionMedia .solution-case img').getAttribute('src');
+   assert.ok(!openingImages.has(caseImage),'The detailed case preview waits for selection');
    assert.equal(await page.locator('.ot-atmosphere canvas').count(),1);assert.equal(await page.locator('#earthJourney').count(),1);
    await page.locator('#metodo').scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>scrollY>100),'Scroll works');
    await page.locator('#projetos').scrollIntoViewIfNeeded();const tabs=page.locator('#projetos [role=tab]');assert.ok(await tabs.count()>0);
@@ -113,6 +122,7 @@ async function verifyStaticHome(){
    assert.ok(await panel.locator('.solution-list li').count()>=3);
    assert.ok(await panel.locator('[data-generate-lead]').isVisible());
   }
+  assert.equal(await page.locator('[data-static-solution] .solution-media img').filter({visible:true}).count(),3);
   const visibleFaq=await page.locator('#faq details').evaluateAll(entries=>entries.map(entry=>[
    entry.querySelector('summary').textContent,entry.querySelector('.faq-answer').textContent
   ]));

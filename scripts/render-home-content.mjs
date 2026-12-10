@@ -32,6 +32,9 @@ export async function renderHomeContent(projects, escapeHTML) {
    const brand=project.media.brand||project.media;
    media=`<div class="solution-screen"><img src="${e(brand.desktop)}" width="${brand.width}" height="${brand.height}" alt="" loading="lazy" decoding="async"></div><div class="solution-phone"><img src="${e(brand.mobile)}" width="${brand.mobileWidth}" height="${brand.mobileHeight}" alt="" loading="lazy" decoding="async"></div><div class="solution-meta">responsive · WhatsApp · SEO local</div>`;
   }
+  // An inert template defers inactive imagery until selection. Without scripting,
+  // the same preview is available from the generated noscript markup.
+  const preview=index===0||!media?media:`<template>${media}</template><noscript>${media}</noscript>`;
   const panel=index===0?'id="solutionStage" role="tabpanel" aria-labelledby="solution-tab-presenca" aria-live="polite"':`data-static-solution="${key}"`;
   return `<article class="solution-stage" ${panel} data-route="${key}">
       <div class="solution-layout">
@@ -42,7 +45,7 @@ export async function renderHomeContent(projects, escapeHTML) {
           <ul class="solution-list">${item.bullets.map(text=>`<li>${e(text)}</li>`).join('')}</ul>
           <a data-generate-lead class="btn btn-primary" href="${e(href)}" ${external}>${e(item.cta)} ${arrow}</a>
 ${proof?'          '+proof+'\n':''}        </div>
-        <div class="solution-media"${index===0?' id="solutionMedia"':''} aria-hidden="${!showCase}">${media}</div>
+        <div class="solution-media"${index===0?' id="solutionMedia"':''} aria-hidden="${!showCase}">${preview}</div>
       </div>
     </article>`;
  }).join('\n    ');
