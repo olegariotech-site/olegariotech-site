@@ -14,6 +14,7 @@ const origin='http://127.0.0.1:'+port;
 const scenarios=[
   {slug:'criacao-de-sites-valinhos',city:'Valinhos',proof:'Armazém Ripamonti',other:'Campinas'},
   {slug:'criacao-de-sites-campinas',city:'Campinas',proof:'K.L Transporte Express',other:'Valinhos'},
+  {slug:'criacao-de-sites-vinhedo',city:'Vinhedo',proof:'Cíntia Almeida Gomes Advocacia',other:'Campinas'},
   {slug:'presenca-no-google',city:'Google',proof:'K.L Transporte Express',other:'Campinas',minCards:3},
   {slug:'anuncios-google-instagram',city:'Valinhos',proof:null,other:'Campinas',minCards:0,kind:'ads'}
 ];

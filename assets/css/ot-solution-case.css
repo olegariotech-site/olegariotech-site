@@ -60,3 +60,27 @@
   #solucoes [data-route="digital"] :is(.solution-content,.solution-media).fade-in { animation: none; }
   .solution-case__browser,.solution-case__link,.solution-case__link span { transform: none; transition: none; }
 }
+
+
+#solucoes .solution-service-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin: 10px 0 0;
+  font-size: .81rem;
+  color: var(--muted);
+}
+.solution-proof-link, .solution-service-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  text-decoration: underline;
+  text-decoration-color: rgba(168,85,247,.68);
+  text-underline-offset: 4px;
+}
+.solution-proof-link { display: flex; width: fit-content; color: #dfd2ff; font-size: .8rem; }
+.solution-proof-link:hover, .solution-service-links a:hover { color: #fff; text-decoration-color: currentColor; }
+.solution-stage[data-static-solution] { margin-top: 18px; }
+.no-js .choice-tabs, .no-js .desktop-rail button, .no-js .mobile-audio-toggle { display: none !important; }

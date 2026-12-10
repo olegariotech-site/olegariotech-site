@@ -1,0 +1,33 @@
+{
+  "presenca": {
+    "index": "01 · Solução",
+    "title": "Fortalecer sua marca antes do primeiro contato",
+    "text": "Criamos sites para pequenas empresas que precisam apresentar seus serviços com clareza e gerar confiança antes do primeiro contato pelo WhatsApp.",
+    "bullets": ["Marca e apresentação coerentes", "Site rápido e responsivo", "WhatsApp no contexto certo", "SEO local e presença no Google", "Estrutura pronta para medir e evoluir"],
+    "cta": "Quero profissionalizar meu digital",
+    "message": "Olá, OT! Quero fortalecer a presença profissional do meu negócio.",
+    "project": "advocacia",
+    "media": "brand"
+  },
+  "oferta": {
+    "index": "02 · Solução",
+    "title": "Transformar uma oferta em conversa",
+    "text": "Na criação de landing pages, organizamos a oferta, a prova comercial e a chamada para ação em uma página que ajuda o cliente a decidir o próximo passo.",
+    "bullets": ["Copy comercial da oferta", "Seções objetivas e persuasivas", "CTA para WhatsApp ou Kiwify", "Campanhas, eventos e lançamentos", "Medição de cliques e leads"],
+    "cta": "Quero vender melhor minha oferta",
+    "message": "Olá, OT! Quero uma página para vender melhor minha oferta.",
+    "project": "adega",
+    "media": "brand"
+  },
+  "digital": {
+    "index": "03 · Solução",
+    "title": "Fazer o digital trabalhar na mesma direção",
+    "text": "A OT conecta o desenvolvimento de sites, a identidade visual, a presença no Google e o WhatsApp para o cliente encontrar, conhecer e contatar sua empresa.",
+    "bullets": ["Identidade e apresentação profissional.", "Site responsivo com foco comercial.", "WhatsApp integrado à jornada do cliente.", "Presença local e organização das informações.", "Estrutura preparada para medir e evoluir."],
+    "cta": "Quero um projeto assim",
+    "message": "Olá, OT! Quero avaliar uma estrutura digital integrada para minha empresa.",
+    "project": "ripamonti",
+    "media": "case",
+    "caseSummary": "Identidade visual, site responsivo, vitrines de produtos, localização e WhatsApp integrados à apresentação comercial do negócio."
+  }
+}

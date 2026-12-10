@@ -5,6 +5,7 @@
   '/':['home','Site principal da Olegario Tech'],
   '/criacao-de-sites-valinhos/':['sites-valinhos','Criação de sites em Valinhos'],
   '/criacao-de-sites-campinas/':['sites-campinas','Criação de sites em Campinas'],
+  '/criacao-de-sites-vinhedo/':['sites-vinhedo','Criação de sites em Vinhedo'],
   '/presenca-no-google/':['google-local','Presença no Google'],
   '/anuncios-google-instagram/':['anuncios','Anúncios Google e Instagram'],
   '/diagnostico-digital/':['diagnostico','Diagnóstico Digital']

@@ -1,0 +1,1034 @@
+[
+  {
+    "kind": "before",
+    "engine": "chromium",
+    "width": 1366,
+    "height": 768,
+    "cy": 305.9,
+    "cx": 1018.6,
+    "diameter": 537.9,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1302,
+      60
+    ],
+    "visual": [
+      694.1875,
+      60,
+      623.8125,
+      512.25
+    ],
+    "ctas": [
+      [
+        112,
+        553.375,
+        295.765625,
+        48
+      ],
+      [
+        419.765625,
+        553.375,
+        192.65625,
+        48
+      ]
+    ],
+    "footer": 389.90625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 748,
+      "cls": 0.0002538264065444201
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "chromium",
+    "width": 1440,
+    "height": 900,
+    "cy": 319.2,
+    "cx": 1063.8,
+    "diameter": 567,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1376,
+      60
+    ],
+    "visual": [
+      730,
+      60,
+      642,
+      540
+    ],
+    "ctas": [
+      [
+        132,
+        560.5625,
+        295.765625,
+        48
+      ],
+      [
+        439.765625,
+        560.5625,
+        192.65625,
+        48
+      ]
+    ],
+    "footer": 389.90625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 168,
+      "cls": 0.00019490901491769547
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "chromium",
+    "width": 768,
+    "height": 1024,
+    "cy": 930.3,
+    "cx": 384,
+    "diameter": 530.4,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      768,
+      72
+    ],
+    "visual": [
+      20,
+      670.25,
+      728,
+      520
+    ],
+    "ctas": [
+      [
+        20,
+        520.890625,
+        728,
+        48
+      ],
+      [
+        20,
+        580.890625,
+        728,
+        48
+      ]
+    ],
+    "footer": 853.421875,
+    "overflow": false,
+    "metrics": {
+      "lcp": 116,
+      "cls": 0.0005694620000819366
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "chromium",
+    "width": 390,
+    "height": 844,
+    "cy": 786.5,
+    "cx": 195,
+    "diameter": 357,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      390,
+      72
+    ],
+    "visual": [
+      20,
+      611.515625,
+      350,
+      350
+    ],
+    "ctas": [
+      [
+        20,
+        436.796875,
+        350,
+        48
+      ],
+      [
+        20,
+        496.796875,
+        350,
+        48
+      ]
+    ],
+    "footer": 852.984375,
+    "overflow": false,
+    "metrics": {
+      "lcp": 112,
+      "cls": 0.002385026707361954
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "chromium",
+    "width": 1366,
+    "height": 768,
+    "cy": 368.1,
+    "cx": 1018.6,
+    "diameter": 537.9,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1302,
+      60
+    ],
+    "visual": [
+      694.1875,
+      60,
+      623.8125,
+      512.25
+    ],
+    "ctas": [
+      [
+        112,
+        553.375,
+        284.71875,
+        52
+      ],
+      [
+        408.71875,
+        553.375,
+        245.46875,
+        52
+      ]
+    ],
+    "footer": 256.90625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 768,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "chromium",
+    "width": 1440,
+    "height": 900,
+    "cy": 383.5,
+    "cx": 1063.8,
+    "diameter": 567,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1376,
+      60
+    ],
+    "visual": [
+      730,
+      60,
+      642,
+      540
+    ],
+    "ctas": [
+      [
+        132,
+        560.5625,
+        293.21875,
+        52
+      ],
+      [
+        437.21875,
+        560.5625,
+        252.78125,
+        52
+      ]
+    ],
+    "footer": 256.90625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 152,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "chromium",
+    "width": 768,
+    "height": 1024,
+    "cy": 930.3,
+    "cx": 384,
+    "diameter": 530.4,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      768,
+      72
+    ],
+    "visual": [
+      20,
+      670.25,
+      728,
+      520
+    ],
+    "ctas": [
+      [
+        20,
+        520.890625,
+        728,
+        48
+      ],
+      [
+        20,
+        580.890625,
+        728,
+        48
+      ]
+    ],
+    "footer": 828.65625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 204,
+      "cls": 0.0005694620000819366
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "chromium",
+    "width": 390,
+    "height": 844,
+    "cy": 786.5,
+    "cx": 195,
+    "diameter": 357,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      390,
+      72
+    ],
+    "visual": [
+      20,
+      611.515625,
+      350,
+      350
+    ],
+    "ctas": [
+      [
+        20,
+        436.796875,
+        350,
+        48
+      ],
+      [
+        20,
+        496.796875,
+        350,
+        48
+      ]
+    ],
+    "footer": 828.65625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 152,
+      "cls": 0.002385026707361954
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "firefox",
+    "width": 1366,
+    "height": 768,
+    "cy": 305.9,
+    "cx": 1018.6,
+    "diameter": 537.9,
+    "renderer": "canvas2d",
+    "header": [
+      64,
+      0,
+      1302,
+      60
+    ],
+    "visual": [
+      694.183349609375,
+      60,
+      623.816650390625,
+      512.25
+    ],
+    "ctas": [
+      [
+        112,
+        553.5833129882812,
+        296.01666259765625,
+        48
+      ],
+      [
+        420.01666259765625,
+        553.5833129882812,
+        192.8000030517578,
+        48
+      ]
+    ],
+    "footer": 389.6166687011719,
+    "overflow": false,
+    "metrics": {
+      "lcp": 314,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "firefox",
+    "width": 1440,
+    "height": 900,
+    "cy": 319.2,
+    "cx": 1063.8,
+    "diameter": 567,
+    "renderer": "canvas2d",
+    "header": [
+      64,
+      0,
+      1376,
+      60
+    ],
+    "visual": [
+      730,
+      60,
+      642,
+      540
+    ],
+    "ctas": [
+      [
+        132,
+        561,
+        296.01666259765625,
+        48
+      ],
+      [
+        440.01666259765625,
+        561,
+        192.8000030517578,
+        48
+      ]
+    ],
+    "footer": 389.6166687011719,
+    "overflow": false,
+    "metrics": {
+      "lcp": 148,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "firefox",
+    "width": 768,
+    "height": 1024,
+    "cy": 930.3,
+    "cx": 384,
+    "diameter": 530.4,
+    "renderer": "canvas2d",
+    "header": [
+      0,
+      0,
+      768,
+      72
+    ],
+    "visual": [
+      20,
+      670.2666625976562,
+      728,
+      520
+    ],
+    "ctas": [
+      [
+        20,
+        520.9000244140625,
+        728,
+        48
+      ],
+      [
+        20,
+        580.9000244140625,
+        728,
+        48
+      ]
+    ],
+    "footer": 853.2000122070312,
+    "overflow": false,
+    "metrics": {
+      "lcp": 137,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "firefox",
+    "width": 390,
+    "height": 844,
+    "cy": 786.5,
+    "cx": 195,
+    "diameter": 357,
+    "renderer": "canvas2d",
+    "header": [
+      0,
+      0,
+      390,
+      72
+    ],
+    "visual": [
+      20,
+      611.5499877929688,
+      350,
+      350
+    ],
+    "ctas": [
+      [
+        20,
+        436.816650390625,
+        350,
+        48
+      ],
+      [
+        20,
+        496.816650390625,
+        350,
+        48
+      ]
+    ],
+    "footer": 852.7666625976562,
+    "overflow": false,
+    "metrics": {
+      "lcp": 173,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "firefox",
+    "width": 1366,
+    "height": 768,
+    "cy": 368.1,
+    "cx": 1018.6,
+    "diameter": 537.9,
+    "renderer": "canvas2d",
+    "header": [
+      64,
+      0,
+      1302,
+      60
+    ],
+    "visual": [
+      694.183349609375,
+      60,
+      623.816650390625,
+      512.25
+    ],
+    "ctas": [
+      [
+        112,
+        553.5833129882812,
+        284.73333740234375,
+        52
+      ],
+      [
+        408.73333740234375,
+        553.5833129882812,
+        245.4499969482422,
+        52
+      ]
+    ],
+    "footer": 256.933349609375,
+    "overflow": false,
+    "metrics": {
+      "lcp": 301,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "firefox",
+    "width": 1440,
+    "height": 900,
+    "cy": 383.5,
+    "cx": 1063.8,
+    "diameter": 567,
+    "renderer": "canvas2d",
+    "header": [
+      64,
+      0,
+      1376,
+      60
+    ],
+    "visual": [
+      730,
+      60,
+      642,
+      540
+    ],
+    "ctas": [
+      [
+        132,
+        561,
+        293.2166748046875,
+        52
+      ],
+      [
+        437.2166748046875,
+        561,
+        252.78334045410156,
+        52
+      ]
+    ],
+    "footer": 256.933349609375,
+    "overflow": false,
+    "metrics": {
+      "lcp": 148,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "firefox",
+    "width": 768,
+    "height": 1024,
+    "cy": 930.3,
+    "cx": 384,
+    "diameter": 530.4,
+    "renderer": "canvas2d",
+    "header": [
+      0,
+      0,
+      768,
+      72
+    ],
+    "visual": [
+      20,
+      670.2666625976562,
+      728,
+      520
+    ],
+    "ctas": [
+      [
+        20,
+        520.9000244140625,
+        728,
+        48
+      ],
+      [
+        20,
+        580.9000244140625,
+        728,
+        48
+      ]
+    ],
+    "footer": 828.6666259765625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 139,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "firefox",
+    "width": 390,
+    "height": 844,
+    "cy": 786.5,
+    "cx": 195,
+    "diameter": 357,
+    "renderer": "canvas2d",
+    "header": [
+      0,
+      0,
+      390,
+      72
+    ],
+    "visual": [
+      20,
+      611.5499877929688,
+      350,
+      350
+    ],
+    "ctas": [
+      [
+        20,
+        436.816650390625,
+        350,
+        48
+      ],
+      [
+        20,
+        496.816650390625,
+        350,
+        48
+      ]
+    ],
+    "footer": 828.6666259765625,
+    "overflow": false,
+    "metrics": {
+      "lcp": 133,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "webkit",
+    "width": 1366,
+    "height": 768,
+    "cy": 305.9,
+    "cx": 1018.6,
+    "diameter": 537.9,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1302,
+      60
+    ],
+    "visual": [
+      694.1875,
+      60,
+      623.8125,
+      512.25
+    ],
+    "ctas": [
+      [
+        112,
+        553.453125,
+        295.765625,
+        48
+      ],
+      [
+        419.765625,
+        553.453125,
+        192.65625,
+        48
+      ]
+    ],
+    "footer": 389.453125,
+    "overflow": false,
+    "metrics": {
+      "lcp": 599,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "webkit",
+    "width": 1440,
+    "height": 900,
+    "cy": 319.2,
+    "cx": 1063.8,
+    "diameter": 567,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1376,
+      60
+    ],
+    "visual": [
+      730,
+      60,
+      642,
+      540
+    ],
+    "ctas": [
+      [
+        132,
+        560.90625,
+        295.765625,
+        48
+      ],
+      [
+        439.765625,
+        560.90625,
+        192.65625,
+        48
+      ]
+    ],
+    "footer": 389.453125,
+    "overflow": false,
+    "metrics": {
+      "lcp": 721,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "webkit",
+    "width": 768,
+    "height": 1024,
+    "cy": 930.2,
+    "cx": 384,
+    "diameter": 530.4,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      768,
+      72
+    ],
+    "visual": [
+      20,
+      670.203125,
+      728,
+      520
+    ],
+    "ctas": [
+      [
+        20,
+        520.875,
+        728,
+        48
+      ],
+      [
+        20,
+        580.875,
+        728,
+        48
+      ]
+    ],
+    "footer": 852.9375,
+    "overflow": false,
+    "metrics": {
+      "lcp": 449,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "before",
+    "engine": "webkit",
+    "width": 390,
+    "height": 844,
+    "cy": 786.4,
+    "cx": 195,
+    "diameter": 357,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      390,
+      72
+    ],
+    "visual": [
+      20,
+      611.4375,
+      350,
+      350
+    ],
+    "ctas": [
+      [
+        20,
+        436.78125,
+        350,
+        48
+      ],
+      [
+        20,
+        496.78125,
+        350,
+        48
+      ]
+    ],
+    "footer": 852.5,
+    "overflow": false,
+    "metrics": {
+      "lcp": 416,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "webkit",
+    "width": 1366,
+    "height": 768,
+    "cy": 368.1,
+    "cx": 1018.6,
+    "diameter": 537.9,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1302,
+      60
+    ],
+    "visual": [
+      694.1875,
+      60,
+      623.8125,
+      512.25
+    ],
+    "ctas": [
+      [
+        112,
+        553.453125,
+        284.71875,
+        52
+      ],
+      [
+        408.71875,
+        553.453125,
+        245.46875,
+        52
+      ]
+    ],
+    "footer": 256.875,
+    "overflow": false,
+    "metrics": {
+      "lcp": 715,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "webkit",
+    "width": 1440,
+    "height": 900,
+    "cy": 383.5,
+    "cx": 1063.8,
+    "diameter": 567,
+    "renderer": "webgl",
+    "header": [
+      64,
+      0,
+      1376,
+      60
+    ],
+    "visual": [
+      730,
+      60,
+      642,
+      540
+    ],
+    "ctas": [
+      [
+        132,
+        560.90625,
+        293.21875,
+        52
+      ],
+      [
+        437.21875,
+        560.90625,
+        252.765625,
+        52
+      ]
+    ],
+    "footer": 256.875,
+    "overflow": false,
+    "metrics": {
+      "lcp": 655,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "webkit",
+    "width": 768,
+    "height": 1024,
+    "cy": 930.2,
+    "cx": 384,
+    "diameter": 530.4,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      768,
+      72
+    ],
+    "visual": [
+      20,
+      670.203125,
+      728,
+      520
+    ],
+    "ctas": [
+      [
+        20,
+        520.875,
+        728,
+        48
+      ],
+      [
+        20,
+        580.875,
+        728,
+        48
+      ]
+    ],
+    "footer": 828.5,
+    "overflow": false,
+    "metrics": {
+      "lcp": 484,
+      "cls": 0
+    },
+    "errors": []
+  },
+  {
+    "kind": "after",
+    "engine": "webkit",
+    "width": 390,
+    "height": 844,
+    "cy": 786.4,
+    "cx": 195,
+    "diameter": 357,
+    "renderer": "webgl",
+    "header": [
+      0,
+      0,
+      390,
+      72
+    ],
+    "visual": [
+      20,
+      611.4375,
+      350,
+      350
+    ],
+    "ctas": [
+      [
+        20,
+        436.78125,
+        350,
+        48
+      ],
+      [
+        20,
+        496.78125,
+        350,
+        48
+      ]
+    ],
+    "footer": 828.5,
+    "overflow": false,
+    "metrics": {
+      "lcp": 518,
+      "cls": 0
+    },
+    "errors": []
+  }
+]

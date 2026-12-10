@@ -17,11 +17,12 @@
   .topbar .brand-text { display: flex; gap: 4px; }
   .topbar .brand-text b { letter-spacing: inherit; color: inherit; }
   .top-nav { flex: 1; gap: 32px; }
-  .top-nav a { font: 400 .78rem/1.4 'Inter',sans-serif; text-transform: none; letter-spacing: 0; }
+  .top-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #bfc4d8; font: 500 .78rem/1.4 'Inter',sans-serif; text-transform: none; letter-spacing: 0; transition: color 160ms ease-out; }
+  .top-nav a:not(.top-contact):is(:hover,:focus-visible) { color: #fff; }
   .top-nav a.is-active { position: relative; color: var(--ice); }
-  .top-nav a.is-active::after { content: ''; position: absolute; inset: auto 0 -10px; height: 2px; background: var(--ice); }
+  .top-nav a.is-active::after { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: var(--ice); }
   .top-nav a[href*='/diagnostico-digital/'] { margin-left: auto; }
-  .top-nav .top-contact { min-height: 36px; padding-inline: 14px; font-size: .73rem; }
+  .top-nav .top-contact { min-height: 44px; padding-inline: 14px; font-size: .73rem; }
 }
 #inicio {
   --cosmic-line: rgba(103,232,249,.24);
@@ -52,13 +53,13 @@ html.has-immersive-universe #inicio .hero-copy { padding: 32px 0 0; }
 }
 #inicio .hero-sub { margin-top: 16px; max-width: 465px; font-size: 1.08rem; line-height: 1.4; }
 #inicio .hero-actions { margin-top: 20px; gap: 12px; }
-#inicio .btn,#projetos .btn { border-radius: 14px; min-height: 48px; padding: 12px 20px; line-height: 1.3; }
+#inicio .btn,#projetos .btn { border-radius: 10px; min-height: 48px; padding: 12px 20px; line-height: 1.3; }
 #inicio .btn { padding-inline: 24px; font-size: .9rem; }
 #inicio .btn-primary,#projetos .btn-primary {
-  color: #03121d; background: #3bdcf3; box-shadow: 0 6px 28px rgba(34,211,238,.16);
+  color: #03121d; background: var(--ice); box-shadow: 0 6px 22px rgba(34,211,238,.13);
 }
 #inicio .btn-primary:hover,#projetos .btn-primary:hover { background: #67e8f9; box-shadow: 0 10px 32px rgba(34,211,238,.23); }
-#inicio .btn-ghost,#projetos .btn-ghost { border-color: rgba(174,181,202,.45); background: rgba(5,0,8,.6); }
+#inicio .btn-ghost,#projetos .btn-ghost { border-color: rgba(174,181,202,.32); background: rgba(13,10,27,.72); }
 #inicio .hero-proof { gap: 6px 12px; margin-top: 16px; }
 #inicio .hero-proof span { padding: 0; border: 0; background: none; color: var(--muted); font-size: .72rem; font-weight: 500; }
 #inicio .hero-proof span::before { width: 3px; height: 3px; background: var(--muted); box-shadow: none; }
@@ -246,4 +247,65 @@ body[data-page="home"] .ot-proof-strip__cases .ot-proof-case__link { color: var(
 }
 @media (prefers-reduced-motion:reduce) {
   .ot-proof-case__media img,body[data-page="home"] .ot-proof-strip__cases>a { transition: none; }
+}
+
+
+/* Focus and pointer feedback share the same CTA geometry. */
+body[data-page="home"] :is(#inicio,#contato,#projetos) .btn {
+  position: relative;
+  min-height: 48px;
+  border-radius: 10px;
+  transition: transform 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+#inicio .hero-actions .btn { text-align: center; padding-inline: 14px; font-size: .85rem; }
+#inicio .hero-actions .btn svg, #projetos .case-actions .btn span { transition: transform 160ms ease-out; }
+/* Keep the desktop CTA row stable when the institutional font arrives. */
+@media (min-width:1280px) {
+  #inicio .hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1.16fr) minmax(0,1fr);
+  }
+  body[data-page="home"] #inicio .hero-actions .btn {
+    width: 100%;
+    min-height: 52px;
+    padding-block: 7px;
+    white-space: normal;
+  }
+  #inicio .hero-actions .btn svg { flex: 0 0 18px; }
+}
+@media (min-width:901px) and (max-width:1279px) {
+  #inicio .hero-actions { flex-direction: column; align-items: start; }
+}
+
+#inicio .hero-actions .btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(112deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 100% 0 / 300% 100% no-repeat;
+}
+#projetos .case-actions .btn-ghost, #projetos .showroom-heading .btn-ghost {
+  border-color: rgba(168,85,247,.46);
+  background: rgba(42,19,64,.42);
+}
+body[data-page="home"] :is(.top-nav,.mobile-actions,#inicio,#contato,#projetos) :is(a,button):focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 4px;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body[data-page="home"] :is(#inicio,#contato,#projetos) .btn:hover { transform: translateY(-2px); }
+  #inicio .hero-actions .btn:hover svg, #projetos .case-actions .btn:hover span { transform: translateX(4px); }
+  #inicio .hero-actions .btn-primary:hover::after { animation: ot-cta-sweep 380ms ease-out; }
+  #projetos :is(.case-actions,.showroom-heading) .btn-ghost:hover { border-color: rgba(168,85,247,.8); }
+}
+body[data-page="home"] :is(#inicio,#contato,#projetos) .btn:active { transform: none; box-shadow: inset 0 0 0 2px rgba(15,14,29,.24); }
+@keyframes ot-cta-sweep { to { background-position: 0 0; } }
+@media (prefers-reduced-motion:reduce) {
+  body[data-page="home"] :is(#inicio,#contato,#projetos) .btn,
+  body[data-page="home"] :is(#inicio,#contato,#projetos) .btn:is(:hover,:active),
+  #inicio .hero-actions .btn svg, #projetos .case-actions .btn span {
+    transform: none;
+    transition: none;
+  }
 }

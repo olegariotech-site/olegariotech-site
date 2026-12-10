@@ -3,6 +3,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {root,readCatalog,validateCatalog,prepareCatalog,scriptJSON} from './catalog-lib.mjs';
+import {renderHomeContent} from './render-home-content.mjs';
 const check=process.argv.includes('--check');
 export async function buildCatalog(data,{directory=root,check=false}={}){
  const config=prepareCatalog(validateCatalog(data,directory));
@@ -20,6 +21,10 @@ export async function buildCatalog(data,{directory=root,check=false}={}){
  let source=await readFile(resolve(directory,'index.html'),'utf8');
  source=replace(source,/<!-- OT SHOWROOM START -->[\s\S]*?<!-- OT SHOWROOM END -->/,'<!-- OT SHOWROOM START -->'+html+'<!-- OT SHOWROOM END -->','showroom');
  source=replace(source,/\/\/ OT CATALOG START[\s\S]*?\/\/ OT CATALOG END/,'// OT CATALOG START\n    const projects='+scriptJSON(projects)+';\n    // OT CATALOG END','catalog');
+ const {panels,faqMarkup,faqSchema}=await renderHomeContent(projects,escapeHTML);
+ source=replace(source,/<!-- OT SOLUTIONS START -->[\s\S]*?<!-- OT SOLUTIONS END -->/,'<!-- OT SOLUTIONS START -->\n    '+panels+'\n    <!-- OT SOLUTIONS END -->','solutions');
+ source=replace(source,/<!-- OT FAQ START -->[\s\S]*?<!-- OT FAQ END -->/,'<!-- OT FAQ START -->\n      '+faqMarkup+'\n      <!-- OT FAQ END -->','FAQ');
+ source=replace(source,/<!-- OT FAQ SCHEMA START -->[\s\S]*?<!-- OT FAQ SCHEMA END -->/,'<!-- OT FAQ SCHEMA START -->\n  <script type="application/ld+json">'+faqSchema+'</script>\n  <!-- OT FAQ SCHEMA END -->','FAQ schema');
  outputs.set('index.html',source);
  let products=await readFile(resolve(directory,'produtos/index.html'),'utf8');
  const cards=Object.keys(config.products).filter(k=>config.products[k].enabled).sort((a,b)=>config.products[a].rank-config.products[b].rank||a.localeCompare(b)).map(key=>{
@@ -27,6 +32,15 @@ export async function buildCatalog(data,{directory=root,check=false}={}){
   return `    <a class="product" data-product-name="${e(p.trackingName)}" href="${e(p.link)}" target="_blank" rel="noopener noreferrer"><img src="${e(p.image.src)}" alt="${e(p.image.alt)}" width="${p.image.width}" height="${p.image.height}" loading="lazy" decoding="async"><div><h2>${e(p.title)}</h2><p>${e(p.text)}</p><span class="cta">${e(p.cta)}</span></div></a>`;
  }).join('\n');
  products=replace(products,/<!-- OT PRODUCTS START -->[\s\S]*?<!-- OT PRODUCTS END -->/,'<!-- OT PRODUCTS START -->\n'+cards+'\n<!-- OT PRODUCTS END -->','products');outputs.set('produtos/index.html',products);
+ const vinhedoPath='criacao-de-sites-vinhedo/index.html';
+ if(directory===root){
+  const vinhedo=await readFile(resolve(directory,vinhedoPath),'utf8');
+  const cases=['advocacia','kl'].filter(key=>projects[key]?.enabled).map(key=>{
+   const project=projects[key], capture=media[key], e=escapeHTML;
+   return `<article class="lc-case"><div class="lc-case-media"><img src="${e(capture.desktop)}" alt="Captura da página inicial de ${e(project.title)}" width="${capture.width}" height="${capture.height}" loading="lazy" decoding="async"></div><div class="lc-case-body"><h3>${e(project.title)}</h3><p>${e(project.strategy)}</p><a class="lc-text-link" href="${e(project.link)}" target="_blank" rel="noopener noreferrer">Ver projeto publicado <span aria-hidden="true">↗</span></a></div></article>`;
+  }).join('\n      ');
+  outputs.set(vinhedoPath,replace(vinhedo,/<!-- OT VINHEDO CASES START -->[\s\S]*?<!-- OT VINHEDO CASES END -->/,'<!-- OT VINHEDO CASES START -->\n      <div class="lc-cases">'+cases+'</div>\n      <!-- OT VINHEDO CASES END -->','Vinhedo showcase'));
+ }
  // Compute every output before the first write, so validation failures leave public files intact.
  for(const [file,content] of outputs){if(check){if(await readFile(resolve(directory,file),'utf8')!==content)throw Error(file+' is stale; run node scripts/build-showroom.mjs');}else await writeFile(resolve(directory,file),content);}
  return config;

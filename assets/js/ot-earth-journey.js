@@ -3,9 +3,8 @@
   'use strict';
   const earth = document.getElementById('earthJourney');
   const hero = document.getElementById('inicio');
-  const solutions = document.getElementById('solucoes');
   const visual = hero?.querySelector('.hero-visual');
-  if (!earth || !hero || !visual || !solutions) return;
+  if (!earth || !hero || !visual) return;
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const mobile = matchMedia('(max-width:900px)');
   const coarse = matchMedia('(pointer:coarse)');
@@ -23,11 +22,24 @@
     const h = innerHeight, w = innerWidth;
     const heroRect = hero.getBoundingClientRect();
     const target = visual.getBoundingClientRect();
-    const solutionRect = solutions.getBoundingClientRect();
-    const rail = mobile.matches ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail')) || 250;
-    const diameter = mobile.matches ? Math.min(target.width * 1.04, target.height * 1.02, 560) : Math.min((w - rail) * .45, target.height * 1.05, 610);
-    const baseX = mobile.matches ? target.left + target.width * .5 : Math.min(target.left + target.width * .52, w - diameter * .53 - 40);
-    const baseY = target.top + target.height * (mobile.matches ? .5 : .48);
+    const isMobile = mobile.matches;
+    const style = getComputedStyle(document.documentElement);
+    const rail = isMobile ? 0 : parseFloat(style.getPropertyValue('--rail')) || 250;
+    const headerHeight = parseFloat(style.getPropertyValue('--top')) || 60;
+    const pointerTravelY = 9;
+    const clearance = 14;
+    // Include the atmosphere around the projected globe and room for pointer movement.
+    const atmosphereScale = .53;
+    const safeTop = headerHeight + clearance + pointerTravelY;
+    const safeBottom = h - clearance - pointerTravelY;
+    const openingDiameter = Math.max(1, (safeBottom - safeTop) / (2 * atmosphereScale));
+    const diameter = isMobile ? Math.min(target.width * 1.04, target.height * 1.02, 560) : Math.min((w - rail) * .45, target.height * 1.05, 610, openingDiameter);
+    const baseX = isMobile ? target.left + target.width * .5 : Math.min(target.left + target.width * .52, w - diameter * .53 - 40);
+    const radius = diameter * atmosphereScale;
+    const openingCenter = target.top + scrollY + target.height * .48;
+    // Resolve the opening position first, then let it travel naturally with the document.
+    const baseY = isMobile ? target.top + target.height * .5 :
+      Math.max(safeTop + radius, Math.min(openingCenter, safeBottom - radius)) - scrollY;
     const travel = Math.max(1,heroRect.height * .9);
     const progress = reduced.matches || mobile.matches ? 0 : clamp(-heroRect.top / travel);
     const pulse = smooth((progress - .06) / .30);
@@ -36,7 +48,7 @@
     const visible = heroRect.bottom > 0 && heroRect.top < h;
     const opacity = visible ? 1 - fade : 0;
     const cx = baseX + pointerX * (1 - morph) * 12;
-    const cy = baseY + pointerY * (1 - morph) * 9;
+    const cy = baseY + pointerY * (1 - morph) * pointerTravelY;
     const next = {
       progress: progress.toFixed(4), pulse: pulse.toFixed(4), morph: morph.toFixed(4),
       opacity: opacity.toFixed(4), centerX: cx.toFixed(1), centerY: cy.toFixed(1),
