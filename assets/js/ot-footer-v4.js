@@ -42,6 +42,8 @@
 
     var reviewMarkup=googleReview?'<a class="ot-footer-review" data-google-review href="'+googleReview+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">★</span>Avalie a OT no Google</a>':'';
 
+    // Preserve the server-rendered opening hours when replacing the footer.
+    var businessHours=footer.querySelector('.ot-business-hours');
     footer.dataset.otFooterV4='1';
     footer.innerHTML=''+
       '<div class="ot-footer-v4">'+
@@ -85,6 +87,11 @@
           '</nav>'+
         '</div>'+
       '</div>';
+
+    if(businessHours){
+      businessHours.classList.add('ot-footer-v4__location');
+      footer.querySelector('.ot-footer-v4__contact').appendChild(businessHours);
+    }
 
     var cookieButton=footer.querySelector('[data-footer-cookie-settings]');
     if(cookieButton)cookieButton.addEventListener('click',function(){
