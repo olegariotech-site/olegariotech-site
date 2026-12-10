@@ -43,11 +43,27 @@ async function visit(path,width){
   assert.deepEqual(invalid,[],'No executable anchor destinations');
   if(path==='/'){
    await page.locator('#projectStage[data-interactive=true]').waitFor();
-   const primary=page.locator('#inicio .hero-actions .btn-primary');assert.ok(await primary.isVisible());
-   assert.ok((await primary.boundingBox()).height>=44,'Touch-friendly CTA');
-   assert.ok(await page.locator('#inicio a[href*="/diagnostico-digital/"]').first().isVisible());
-   const target=new URL(await primary.getAttribute('href'),page.url());assert.ok(target.origin===origin||target.origin==='https://wa.me');
-   if(target.origin==='https://wa.me')assert.equal(target.pathname,'/5511912459144');
+   const hero=page.locator('#inicio');
+   const primary=hero.getByRole('link',{name:'Solicitar orçamento no WhatsApp',exact:true});
+   const secondary=hero.getByRole('link',{name:'Fazer meu diagnóstico gratuito',exact:true});
+   for(const link of [primary,secondary]){
+    assert.ok(await link.isVisible());
+    assert.ok((await link.boundingBox()).height>=48,'Touch-friendly hero CTA');
+   }
+   const target=new URL(await primary.getAttribute('href'));
+   assert.equal(target.origin,'https://wa.me');
+   assert.equal(target.pathname,'/5511912459144');
+   assert.match(target.searchParams.get('text'),/orçamento/);
+   assert.equal(new URL(await secondary.getAttribute('href'),origin).pathname,'/diagnostico-digital/');
+   assert.notEqual(await primary.getAttribute('data-generate-lead'),null);
+   await page.locator('#solution-tab-presenca').focus();
+   await page.keyboard.press('ArrowRight');
+   assert.equal(await page.locator('#solution-tab-oferta').getAttribute('aria-selected'),'true');
+   assert.equal(await page.locator('#solutionContent').getAttribute('data-solution'),'oferta');
+   await page.keyboard.press('End');
+   assert.equal(await page.locator('#solution-tab-digital').getAttribute('aria-selected'),'true');
+   await page.locator('.solution-blueprint__node').last().waitFor();
+   assert.equal(await page.locator('#solutionMedia .solution-case h4').innerText(),'Armazém Ripamonti');
    assert.equal(await page.locator('.ot-atmosphere canvas').count(),1);assert.equal(await page.locator('#earthJourney').count(),1);
    await page.locator('#metodo').scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>scrollY>100),'Scroll works');
    await page.locator('#projetos').scrollIntoViewIfNeeded();const tabs=page.locator('#projetos [role=tab]');assert.ok(await tabs.count()>0);
@@ -74,7 +90,34 @@ async function visit(path,width){
   const id=path==='/'?'home':path.replaceAll('/','');await page.screenshot({path:resolve(out,id+'-'+width+'.png'),animations:'disabled'});report.push({path,width,status:'PASS'});console.log(engine,path,width,'PASS');
  }finally{await context.close();}
 }
+async function verifyStaticHome(){
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+ await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ try{
+  const page=await context.newPage();
+  await page.goto(origin+'/');
+  const panels=page.locator('#solucoes .solution-stage');
+  assert.equal(await panels.count(),3);
+  for(const panel of await panels.all()){
+   assert.ok(await panel.locator('h3').isVisible());
+   assert.ok(await panel.locator('.solution-list li').count()>=3);
+   assert.ok(await panel.locator('[data-generate-lead]').isVisible());
+  }
+  const visibleFaq=await page.locator('#faq details').evaluateAll(entries=>entries.map(entry=>[
+   entry.querySelector('summary').textContent,entry.querySelector('.faq-answer').textContent
+  ]));
+  const faq=await page.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.map(node=>JSON.parse(node.textContent)).find(schema=>schema['@type']==='FAQPage'));
+  assert.deepEqual(faq.mainEntity.map(item=>[item.name,item.acceptedAnswer.text]),visibleFaq);
+  assert.ok(await page.locator('footer a[href="/cookies/"]').isVisible());
+  assert.ok(await page.locator('footer a[href^="tel:"]').isVisible());
+  assert.ok(await page.locator('footer a[href^="mailto:"]').isVisible());
+  report.push({path:'/',width:390,mode:'no-JavaScript',status:'PASS'});
+  console.log(engine,'static solutions, footer and FAQ PASS');
+ }finally{await context.close();}
+}
+
 try{
+ await verifyStaticHome();
  for(const width of [390,1366])for(const path of ['/','/diagnostico-digital/'])await visit(path,width);
- if(engine==='chromium')for(const path of ['/criacao-de-sites-valinhos/','/criacao-de-sites-campinas/','/presenca-no-google/','/anuncios-google-instagram/','/produtos/','/cookies/','/privacidade/'])await visit(path,390);
+ if(engine==='chromium')for(const path of ['/criacao-de-sites-valinhos/','/criacao-de-sites-campinas/','/criacao-de-sites-vinhedo/','/presenca-no-google/','/anuncios-google-instagram/','/produtos/','/cookies/','/privacidade/'])await visit(path,390);
 }finally{await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));await browser.close();await new Promise(r=>server.close(r));}
