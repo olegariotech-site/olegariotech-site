@@ -259,6 +259,24 @@ body[data-page="home"] :is(#inicio,#contato,#projetos) .btn {
 }
 #inicio .hero-actions .btn { text-align: center; padding-inline: 14px; font-size: .85rem; }
 #inicio .hero-actions .btn svg, #projetos .case-actions .btn span { transition: transform 160ms ease-out; }
+/* Keep the desktop CTA row stable when the institutional font arrives. */
+@media (min-width:1280px) {
+  #inicio .hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1.16fr) minmax(0,1fr);
+  }
+  body[data-page="home"] #inicio .hero-actions .btn {
+    width: 100%;
+    min-height: 52px;
+    padding-block: 7px;
+    white-space: normal;
+  }
+  #inicio .hero-actions .btn svg { flex: 0 0 18px; }
+}
+@media (min-width:901px) and (max-width:1279px) {
+  #inicio .hero-actions { flex-direction: column; align-items: start; }
+}
+
 #inicio .hero-actions .btn-primary::after {
   content: '';
   position: absolute;
