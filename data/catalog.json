@@ -452,6 +452,50 @@
           "height": 800
         }
       }
+    },
+    "rodrigo-zani": {
+      "label": "Projeto real · OT Sales Pro",
+      "title": "Rodrigo Zani | Utilitários & Frotas",
+      "text": "Plataforma digital personalizada para fortalecer a presença profissional no segmento automotivo, apresentar soluções em veículos utilitários e frotas e facilitar o contato comercial.",
+      "challenge": "Organizar a apresentação profissional, as soluções de mobilidade e os canais de atendimento em uma identidade digital própria.",
+      "strategy": "Identidade visual exclusiva + site responsivo com domínio próprio + catálogo de utilitários + Smart Fleet + atendimento integrado ao WhatsApp.",
+      "points": [
+        "Identidade profissional automotiva personalizada",
+        "Site responsivo com domínio próprio",
+        "Apresentação de veículos utilitários e soluções para frotas",
+        "Smart Fleet para orientar a escolha de soluções",
+        "Integração de atendimento pelo WhatsApp"
+      ],
+      "link": "https://rodrigozani.com.br/",
+      "cta": "Ver projeto",
+      "thumbnail": "/assets/img/projetos/rodrigo-zani/rodrigo-zani-capa-v1.webp",
+      "width": 1536,
+      "height": 1024,
+      "type": "client",
+      "category": "Automotivo · utilitários e frotas",
+      "enabled": true,
+      "rank": 60,
+      "media": {
+        "desktop": "/assets/img/projetos/rodrigo-zani/rodrigo-zani-desktop-v1.webp",
+        "mobile": "/assets/img/projetos/rodrigo-zani/rodrigo-zani-mobile-v1.webp",
+        "width": 1536,
+        "height": 1024,
+        "mobileWidth": 1122,
+        "mobileHeight": 1402,
+        "brand": {
+          "desktop": "/assets/img/projetos/rodrigo-zani/rodrigo-zani-identidade-v1.webp",
+          "mobile": "/assets/img/projetos/rodrigo-zani/rodrigo-zani-identidade-v1.webp",
+          "width": 1254,
+          "height": 1254,
+          "mobileWidth": 1254,
+          "mobileHeight": 1254
+        },
+        "thumbnail": {
+          "src": "/assets/img/projetos/rodrigo-zani/rodrigo-zani-capa-v1.webp",
+          "width": 1536,
+          "height": 1024
+        }
+      }
     }
   },
   "products": {
