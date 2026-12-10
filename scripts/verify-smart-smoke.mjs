@@ -43,6 +43,23 @@ async function visit(path,width){
   assert.deepEqual(invalid,[],'No executable anchor destinations');
   if(path==='/'){
    await page.locator('#projectStage[data-interactive=true]').waitFor();
+   // The legacy enhancements are asynchronous. Wait for the end of their loader
+   // chain, then compare the actual rendered commercial copy to this candidate's HTML.
+   await page.locator('footer.footer[data-ot-footer-v4="1"]').waitFor({state:'attached'});
+   const source=await response.text();
+   const copyParity=await page.evaluate(html=>{
+    const original=new DOMParser().parseFromString(html,'text/html');
+    const normalize=value=>(value||'').replace(/\s+/g,' ').trim();
+    const selectors=['#inicio .hero-brandline','#inicio h1','#inicio .hero-sub','#inicio .hero-actions a','#contato .cta-box h2','#contato .cta-box p','#contato .hero-actions a'];
+    function collect(doc,selector){return [...doc.querySelectorAll(selector)].map(el=>{
+     const href=el.getAttribute('href');
+     const url=href?new URL(href,location.href):null;
+     return {text:normalize(el.textContent),destination:url?url.origin+url.pathname+url.hash:null};
+    });}
+    return selectors.map(selector=>({selector,expected:collect(original,selector),actual:collect(document,selector)}));
+   },source);
+   for(const item of copyParity){assert.ok(item.expected.length>0,item.selector+' present in HTML');assert.deepEqual(item.actual,item.expected,'Late scripts must not rewrite '+item.selector);}
+   console.log('PASS: candidate HTML and final rendered commercial copy/CTA destinations agree');
    const primary=page.locator('#inicio .hero-actions .btn-primary');assert.ok(await primary.isVisible());
    assert.ok((await primary.boundingBox()).height>=44,'Touch-friendly CTA');
    assert.ok(await page.locator('#inicio a[href*="/diagnostico-digital/"]').first().isVisible());
