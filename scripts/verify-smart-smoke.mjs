@@ -24,7 +24,7 @@ assert.equal(tracker('https://notfacebook.com/tr'),false);
 assert.equal(tracker('https://www.google-analytics.com/g/collect'),true);
 assert.equal(tracker('https://google-analytics.com.example.org/g/collect'),false);
 async function visit(path,width){
- const context=await browser.newContext({viewport:{width,height:width<768?844:900},reducedMotion:'reduce',serviceWorkers:'block'});
+ const context=await browser.newContext({viewport:{width,height:width<768?844:path==='/'?768:900},reducedMotion:'reduce',serviceWorkers:'block'});
  const blocked=[],errors=[],missing=[];
  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin)return route.continue();blocked.push(u.href);return route.abort();});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)missing.push(r.url());});
@@ -56,6 +56,16 @@ async function visit(path,width){
    assert.match(target.searchParams.get('text'),/orçamento/);
    assert.equal(new URL(await secondary.getAttribute('href'),origin).pathname,'/diagnostico-digital/');
    assert.notEqual(await primary.getAttribute('data-generate-lead'),null);
+   if(width===1366){
+    await page.waitForFunction(()=>Number(document.querySelector('#earthJourney').dataset.diameter)>0);
+    const planet=await page.evaluate(()=>{
+     const earth=document.querySelector('#earthJourney');
+     const center=Number(earth.dataset.centerY),radius=Number(earth.dataset.diameter)*.53;
+     return {top:center-radius,bottom:center+radius,header:document.querySelector('.topbar').getBoundingClientRect().bottom,height:innerHeight};
+    });
+    assert.ok(planet.top>=planet.header+12,'The opening planet clears the fixed header');
+    assert.ok(planet.bottom<=planet.height-12,'The opening planet fits the viewport');
+   }
    await page.locator('#solution-tab-presenca').focus();
    await page.keyboard.press('ArrowRight');
    assert.equal(await page.locator('#solution-tab-oferta').getAttribute('aria-selected'),'true');
