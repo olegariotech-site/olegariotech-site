@@ -5,14 +5,15 @@ import {readFile,mkdir,writeFile,mkdtemp,symlink,rm,stat} from 'node:fs/promises
 import {resolve,extname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {root,readCatalog,prepareCatalog} from './catalog-lib.mjs';
+import {fallbackFixture} from './catalog-test-fixture.mjs';
 import {buildCatalog} from './build-showroom.mjs';
 import * as pw from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 const output=process.env.OT_CATALOG_OUTPUT||'/tmp/ot-catalog-qa';await mkdir(output,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'};
-const variant=structuredClone(readCatalog());variant.projects['cliente-novo']=structuredClone(variant.projects.kl);Object.assign(variant.projects['cliente-novo'],{title:'Cliente <img src=x onerror=alert(1)> & "Teste"',category:'Categoria nova',rank:-10});
-variant.projects['conceito-novo']=structuredClone(variant.projects.navalha);variant.projects['conceito-novo'].title='Conceito novo';variant.projects.kl.enabled=false;
-variant.projects['solucao-nova']=structuredClone(variant.projects.kl);variant.projects['solucao-nova'].type='solution';variant.projects['solucao-nova'].enabled=true;variant.projects['solucao-nova'].title='Solução própria OT';
+const data=readCatalog(),variant=fallbackFixture(data,'cliente-novo');
+Object.assign(variant.projects['cliente-novo'],{title:'Cliente <img src=x onerror=alert(1)> & "Teste"',category:'Categoria nova'});
+variant.projects['conceito-novo']={...structuredClone(Object.values(data.projects).find(p=>p.type==='concept')),title:'Conceito novo',enabled:true};
 variant.products['produto-novo']=structuredClone(variant.products.lucidez);variant.products['produto-novo'].title='Produto novo';variant.products['produto-novo'].rank=-10;
 const fixture=await mkdtemp(resolve(tmpdir(),'ot-catalog-browser-'));await mkdir(resolve(fixture,'assets/js'),{recursive:true});await mkdir(resolve(fixture,'produtos'),{recursive:true});await symlink(resolve(root,'assets/img'),resolve(fixture,'assets/img'),'dir');
 await writeFile(resolve(fixture,'index.html'),await readFile(resolve(root,'index.html')));await writeFile(resolve(fixture,'produtos/index.html'),await readFile(resolve(root,'produtos/index.html')));await buildCatalog(variant,{directory:fixture});
@@ -41,6 +42,9 @@ for(const engine of (process.env.OT_QA_ENGINES||'chromium,firefox,webkit').split
   await p.locator('[data-consent-reject]').click();await p.locator('#projetos').scrollIntoViewIfNeeded();
   assert.equal(await p.locator('#projetos [role=tab]').count(),config.order.length);assert.equal(await p.locator('[data-proof-case]').count(),config.order.filter(k=>config.projects[k].type==='client').length);
   assert.equal(await p.locator('.featured-project').count(),config.featuredOrder.length);
+  await selected(p,config.initial);
+  assert.equal(await p.locator('#project-tab-'+config.initial).getAttribute('aria-selected'),'true');
+  assert.equal(await p.locator('#projectStage h3').innerText(),config.projects[config.initial].title);
   for(const key of config.order){
    await p.locator('#project-tab-'+key).click();await selected(p,key);const project=config.projects[key];
    assert.equal(await p.locator('#projectStage h3').innerText(),project.title);assert.equal(await p.locator('#projectStage [role=tab]').count(),0);
@@ -70,7 +74,10 @@ for(const engine of (process.env.OT_QA_ENGINES||'chromium,firefox,webkit').split
  }
  const {c,tags,errors,missing}=await context(browser,{viewport:{width:390,height:844},reducedMotion:'reduce'});try{
   const p=await c.newPage();await p.goto(base+'/fixture/');await p.waitForSelector('#projectStage[data-interactive=true]',{state:'attached'});await p.locator('[data-consent-reject]').click();
-  assert.equal(await p.locator('#project-tab-kl').count(),0);assert.equal(await p.locator('#projectStage h3').innerText(),variant.projects['cliente-novo'].title);assert.equal(await p.locator('#projectStage h3 img').count(),0);
+  assert.equal(await p.locator('#project-tab-'+variant.initialProject).count(),0);
+  await selected(p,'cliente-novo');
+  assert.equal(await p.locator('#project-tab-cliente-novo').getAttribute('aria-selected'),'true');
+  assert.equal(await p.locator('#projectStage h3').innerText(),variant.projects['cliente-novo'].title);assert.equal(await p.locator('#projectStage h3 img').count(),0);
   assert.equal(await p.locator('#projectStage .case-segment').innerText(),'Categoria nova');
   await p.locator('#project-tab-solucao-nova').click();await selected(p,'solucao-nova');assert.equal(await p.locator('.case-status').innerText(),'SOLUÇÃO OT');assert.equal(await p.locator('.case-testimonial').count(),0);
   await p.locator('#project-tab-conceito-novo').click();await selected(p,'conceito-novo');assert.equal(await p.locator('.case-screen').getAttribute('data-kind'),'brand');assert.equal(await p.locator('[data-kind=website]').count(),0);
