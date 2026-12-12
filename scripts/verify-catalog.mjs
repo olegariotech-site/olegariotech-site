@@ -28,8 +28,26 @@ for(const mutate of [
 pass(`${negatives} invalid URL, traversal, missing-image, field and reference variants rejected`);
 const source=await readFile(resolve(root,'index.html'),'utf8');
 if(!process.argv.includes('--behavior')){
-for(const [before,after]of [['<h1>','<h1>Unexpected '],["analytics_storage:'denied'","analytics_storage:'granted'"],['href="/privacidade/"','href="/missing/"']]){
- const changed=source.replace(before,after);assert.notEqual(changed,source);assert.throws(()=>assertCatalogStructure(changed));
+const mutations=[
+ ['hero','<h1>','<h1>Unexpected '],
+ ['consent',"analytics_storage:'denied'","analytics_storage:'granted'"],
+ ['privacy','href="/privacidade/"','href="/missing/"'],
+ ['navigation','href="#solucoes"','href="#missing"'],
+ ['robots','content="index,follow','content="noindex,nofollow'],
+ ['canonical','rel="canonical" href="https://olegariotech.com.br/"','rel="canonical" href="https://example.org/"'],
+ ['description','name="description" content="','name="description" content="Unexpected '],
+ ['business verification','name="business-profile-verification"','name="other-verification"'],
+ ['hours','"closes":"20:00"','"closes":"23:00"'],
+ ['measurement','ot-analytics.js?v=12','ot-analytics.js?v=13'],
+ ['solution','id="solution-tab-presenca"','id="unexpected"'],
+ ['footer','data-footer-cookie-settings','data-unexpected'],
+ ['catalog adapter','window.OTCatalog={projects','window.OTCatalog={unexpected:true,projects']
+];
+for(const [name,before,after] of mutations){
+ const changed=source.replace(before,after);
+ assert.notEqual(changed,source,'Missing mutation target: '+name);
+ assert.throws(()=>assertCatalogStructure(changed),assert.AssertionError,'Accepted mutation: '+name);
+ console.log('REJECTED '+name);
 }
 pass('Hero, default consent and privacy navigation mutations fail outside editorial regions');
 }

@@ -2,6 +2,7 @@
 // Legacy suites can still compare their historical noneditorial contracts. Their HTTP
 // servers continue to serve the REAL candidate, never the normalized assertion input.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -22,9 +23,50 @@ export function homeStructure(source){
  .replace(/\n    window\.OTCatalog=\{projects,order:[^\n]+\};/,'')
  .replace(safeSolutionPrefix,'').replace('/assets/js/ot-project-showroom.mjs?v=5','/assets/js/ot-project-showroom.mjs?v=4');
 }
+// Reconstruct the expected page from the original contract, never from the worktree,
+// a moving branch or a blanket replacement of index.html. See docs/catalog-contract.md.
+let approved;
+function approvedHome(){
+ if(approved!==undefined)return approved;
+ const snapshot=sha=>{
+  const html=execFileSync('git',['show',sha+':index.html'],{cwd:root,encoding:'utf8'});
+  return homeStructure(projectEditorial('index.html',html)).split('\n');
+ };
+ const base=homeStructure(catalogBase('index.html').toString()).split('\n');
+ const conversion=snapshot('9ce16852e6ecc6e8b9a788c5e8d01917b2cd55f6');
+ const schema=snapshot('9288ec996731b72f7e42e483d92f3e3176b4901c');
+ const profile=snapshot('266f6d424f72837285e02c948f5e2fdd14ca4b44');
+ const v4=snapshot('70ca321d05ad4692c7625839f3f855cd635dec11');
+ // One-based normalized lines: base start, removed count, approved source,
+ // inclusive first and last lines. All intervening bytes stay pinned to #139.
+ const edits=[
+  [5,0,profile,5,5],                      // #153 business verification
+  [7,1,v4,8,8], [16,2,v4,17,18], [29,2,v4,30,31], // description, OG, Twitter
+  [33,1,schema,33,33],                   // #152 separate WebSite JSON-LD
+  [34,1,v4,35,99],                       // LocalBusiness hours and FAQ schema
+  [48,2,v4,113,114],                     // analytics and context script versions
+  [87,2,v4,152,153], [91,0,v4,156,156], [92,1,v4,158,158], // CSS and Earth
+  [116,4,v4,182,185], [121,1,v4,187,244], // solutions tabs and static panels
+  [123,2,conversion,123,124],            // #146 delivery and method
+  [127,1,v4,250,258], [128,1,conversion,128,128], [129,1,v4,260,305], // FAQ, contact, footer
+  [139,9], [150,2,v4,317,330], [158,14], // retire inline solution records and renderer
+  [173,7,v4,338,344], [181,2,v4,346,348], [186,1,v4,352,352], [234,1,v4,400,400]
+ ];
+ for(const [line,count,source,first,last] of edits.reverse()){
+  base.splice(line-1,count,...(source?source.slice(first-1,last):[]));
+ }
+ approved=base.join('\n');
+ return approved;
+}
 export function assertCatalogStructure(source){
+ assert.ok(source.includes('/assets/js/ot-project-showroom.mjs?v=5'),'Keep the audited showroom module');
+ assert.ok(!source.includes(safeSolutionPrefix),'The retired solution renderer cannot be reintroduced');
+ const adapter=source.match(/^    window\.OTCatalog=.*$/gm);
+ assert.equal(adapter?.length,1,'Exactly one catalog adapter');
+ assert.equal(createHash('sha256').update(adapter[0]+'\n').digest('hex'),'f528b248550e956c81177047fbfbea7679d62b1334061ae8cf36bd278288ed66','Static catalog adapter from #143');
+
  assert.ok(source.includes(headerSafe),'Header ResizeObserver writes must be deferred to requestAnimationFrame');
- assert.equal(homeStructure(projectEditorial('index.html',source)),homeStructure(catalogBase('index.html').toString()),'Noneditorial home structure, metadata, privacy, navigation and unrelated code are preserved');
+ assert.equal(homeStructure(projectEditorial('index.html',source)),approvedHome(),'Noneditorial home structure, metadata, privacy, navigation and unrelated code are preserved');
 }
 let checkedSignature;
 export function verifyCatalogGenerated(){
