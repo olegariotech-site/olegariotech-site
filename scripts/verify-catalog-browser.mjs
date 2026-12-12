@@ -42,6 +42,12 @@ for(const engine of (process.env.OT_QA_ENGINES||'chromium,firefox,webkit').split
   await p.locator('[data-consent-reject]').click();await p.locator('#projetos').scrollIntoViewIfNeeded();
   assert.equal(await p.locator('#projetos [role=tab]').count(),config.order.length);assert.equal(await p.locator('[data-proof-case]').count(),config.order.filter(k=>config.projects[k].type==='client').length);
   assert.equal(await p.locator('.featured-project').count(),config.featuredOrder.length);
+  if(width>1100&&config.featuredOrder.length>1){
+   await p.evaluate(()=>document.fonts.ready);
+   const bottoms=await p.locator('.featured-project__open').evaluateAll(links=>links.map(link=>link.getBoundingClientRect().bottom));
+   assert.equal(bottoms.length,config.featuredOrder.length);
+   assert.ok(Math.max(...bottoms)-Math.min(...bottoms)<=1,'Featured CTAs align on desktop with and without reviews');
+  }
   await selected(p,config.initial);
   assert.equal(await p.locator('#project-tab-'+config.initial).getAttribute('aria-selected'),'true');
   assert.equal(await p.locator('#projectStage h3').innerText(),config.projects[config.initial].title);
