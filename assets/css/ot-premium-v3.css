@@ -12,6 +12,9 @@
 #projetos .featured-project__review figcaption strong{color:var(--text,#f3f4ff);font-weight:500}
 #projetos .featured-project__review figcaption a{width:fit-content;color:var(--muted,#aeb5ca);text-decoration:underline;text-underline-offset:4px;min-height:24px;padding-block:4px}
 #projetos .featured-project__open{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.12);min-height:48px;padding-top:12px;color:var(--ice,#67e8f9);font:600 13px/1.5 Inter,sans-serif;transition:color 180ms ease}
+@media(min-width:1101px){
+ #projetos .featured-project__open{margin-top:auto}
+}
 #projetos .featured-project__open span{font-size:20px;font-weight:400}
 #projetos .featured-project a:focus-visible{outline:2px solid var(--ice,#67e8f9);outline-offset:4px;border-radius:4px}
 @media(hover:hover){#projetos .featured-project__open:hover{color:#fff}#projetos .featured-project__review a:hover{color:var(--ice,#67e8f9)}}

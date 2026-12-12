@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "initialProject": "kl",
+  "initialProject": "faisca",
   "projects": {
     "acai": {
       "label": "Projeto entregue · Marca + ecossistema digital",
@@ -53,7 +53,7 @@
           "original": "/assets/img/projetos/acai/acai-do-dudu-link-preview-v2.jpg"
         }
       },
-      "featuredRank": 0,
+      "featuredRank": 20,
       "featuredImage": {
         "src": "/assets/img/projetos/featured-v3/acai.webp",
         "width": 768,
@@ -310,12 +310,6 @@
           "height": 101,
           "original": "/assets/img/projetos/ripamonti/armazem-ripamonti-case-cover-v1.webp"
         }
-      },
-      "featuredRank": 20,
-      "featuredImage": {
-        "src": "/assets/img/projetos/featured-v3/ripamonti.webp",
-        "width": 768,
-        "height": 533
       }
     },
     "almeida-mileski": {
@@ -495,6 +489,60 @@
           "width": 1536,
           "height": 1024
         }
+      }
+    },
+    "faisca": {
+      "label": "Projeto entregue e publicado · Transporte e logística",
+      "title": "Faísca Transporte Express",
+      "text": "Experiência digital desenvolvida para transformar necessidades de transporte em oportunidades comerciais, combinando identidade visual exclusiva, tecnologia e atendimento integrado.",
+      "challenge": "Apresentar diferentes modalidades de transporte em uma experiência digital própria, facilitar solicitações de cotação e ampliar a presença comercial da empresa.",
+      "strategy": "Identidade visual cinematográfica, arquitetura comercial responsiva, apresentação interativa da frota, cotação inteligente e SEO local.",
+      "points": [
+        "Thunder Signature",
+        "Motion Garage",
+        "Smart Quote",
+        "Electric Flow",
+        "Site responsivo e domínio próprio",
+        "SEO local e páginas de serviços",
+        "WhatsApp e Instagram integrados",
+        "Central de privacidade"
+      ],
+      "cover": "faisca",
+      "link": "https://www.faiscatransporteexpress.com.br/",
+      "cta": "Ver projeto",
+      "thumbnail": "/assets/img/projetos/faisca/miniatura-v1.webp",
+      "width": 192,
+      "height": 192,
+      "type": "client",
+      "category": "Transporte e logística",
+      "enabled": true,
+      "rank": -1,
+      "media": {
+        "desktop": "/assets/img/projetos/faisca/desktop-v1.webp",
+        "mobile": "/assets/img/projetos/faisca/mobile-v1.webp",
+        "width": 1440,
+        "height": 1000,
+        "mobileWidth": 390,
+        "mobileHeight": 844,
+        "brand": {
+          "desktop": "/assets/img/projetos/faisca/identidade-v1.webp",
+          "mobile": "/assets/img/projetos/faisca/identidade-v1.webp",
+          "width": 1080,
+          "height": 1080,
+          "mobileWidth": 1080,
+          "mobileHeight": 1080
+        },
+        "thumbnail": {
+          "src": "/assets/img/projetos/faisca/miniatura-v1.webp",
+          "width": 192,
+          "height": 192
+        }
+      },
+      "featuredRank": 0,
+      "featuredImage": {
+        "src": "/assets/img/projetos/faisca/destaque-v1.webp",
+        "width": 768,
+        "height": 533
       }
     }
   },
