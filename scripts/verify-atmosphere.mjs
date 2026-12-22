@@ -120,7 +120,9 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium').split(',')){
       }
       report.preferences.push({engine,mode,stable:true,loopStopped:true});await context.close();
     }
-    const context=await browser.newContext({viewport:{width:1440,height:900}});await configure(context);const page=await context.newPage();await page.goto(url);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(600);
+    const context=await browser.newContext({viewport:{width:1440,height:900}});await configure(context);const page=await context.newPage();await page.goto(url);await page.evaluate(()=>document.fonts.ready);
+    await enterInstitutional(page); // Orbit intentionally covers the institutional sky until the visitor enters.
+    await page.waitForTimeout(600);
     await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});
     await page.waitForTimeout(250);const stopped=await page.evaluate(()=>window.__dustDraws.length);await page.waitForTimeout(350);assert.equal(await page.evaluate(()=>window.__dustDraws.length),stopped,'Hidden page pauses atmosphere');
     await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});await page.waitForTimeout(350);assert.ok(await page.evaluate(()=>window.__dustDraws.length)>stopped,'Visible page resumes atmosphere');
