@@ -19,13 +19,19 @@ async function configure(c,{mode='full'}={}){
   if(mode==='lowMemory')Object.defineProperty(navigator,'deviceMemory',{configurable:true,value:4});
   if(mode==='lowCPU')Object.defineProperty(navigator,'hardwareConcurrency',{configurable:true,value:2});
   const get=HTMLCanvasElement.prototype.getContext;
-  if(mode==='canvas2d')HTMLCanvasElement.prototype.getContext=function(type,...a){return type==='webgl'||type==='webgl2'?null:get.call(this,type,...a)};
+  if(mode==='canvas2d'){Object.defineProperty(HTMLCanvasElement.prototype,'transferControlToOffscreen',{configurable:true,value:undefined});HTMLCanvasElement.prototype.getContext=function(type,...a){return type==='webgl'||type==='webgl2'||type==='experimental-webgl'?null:get.call(this,type,...a)};}
   window.__v23={draws:0,sprites:[],poses:[],photoTransforms:[]};
   const clear=CanvasRenderingContext2D.prototype.clearRect,image=CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.matches('.cosmic-scene')){window.__v23.draws++;window.__v23.sprites=[];window.__v23.photoTransforms=[];}return clear.apply(this,a)};
   CanvasRenderingContext2D.prototype.drawImage=function(...a){if(this.canvas.matches('.cosmic-scene')&&a.length===5){if(a[0]?.width===32)window.__v23.sprites.push(a.slice(1));else if(a[0]?.width>=1024){const m=this.getTransform();window.__v23.photoTransforms.push({angle:Math.atan2(m.b,m.a),width:a[3],height:a[4]});}}return image.apply(this,a)};
  },mode);
  if(process.env.OT_QA_PROXY_FONTS==='1')await c.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,async r=>{const u=r.request().url();if(!fonts.has(u))fonts.set(u,(async()=>{const f=await fetch(u,{headers:{'User-Agent':r.request().headers()['user-agent']},signal:AbortSignal.timeout(20000)});assert.ok(f.ok,'Real font transport');return{body:Buffer.from(await f.arrayBuffer()),contentType:f.headers.get('content-type')}})());await r.fulfill(await fonts.get(u))});
+}
+async function enterInstitutional(page){
+ if(await page.evaluate(()=>document.body.classList.contains('orbit-live'))){
+  await page.locator('#otOrbit .orbit-enter').click();
+  await page.waitForFunction(()=>!document.body.classList.contains('orbit-live'));
+ }
 }
 async function go(p,y){await p.bringToFront();await p.evaluate(y=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:y,behavior:'instant'})},y);await p.waitForTimeout(350)}
 async function end(p){await go(p,await p.evaluate(()=>document.documentElement.scrollHeight-innerHeight));await p.waitForTimeout(150)}
@@ -38,14 +44,15 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium,webkit').split(','
   const device=width<=600?pw.devices[engine==='webkit'?'iPhone 13':'Pixel 7']:{};
   const c=await b.newContext({...device,viewport:{width,height},hasTouch:width<=900});await configure(c);const p=await c.newPage(),errors=[],notFound=[],assets=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()===404)notFound.push(r.url())});p.on('request',r=>{if(r.url().includes('hubble-ngc1300'))assets.push(r.url())});
   await p.goto(url);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
-  assert.match(await p.title(),/Olegario Tech/);assert.equal(await p.locator('vite-error-overlay,nextjs-portal').count(),0);assert.equal(assets.length,0,'Removed gallery image must never be requested');
-  const bounds=await p.evaluate(()=>{const y=s=>{const r=document.querySelector(s).getBoundingClientRect();return scrollY+r.top};return{method:y('#metodo'),partial:y('#metodo')+document.querySelector('#metodo').offsetHeight-innerHeight*.55,contact:y('#contato'),footer:y('.footer'),end:document.documentElement.scrollHeight-innerHeight}});
+  await enterInstitutional(p);
+   assert.match(await p.title(),/Olegario Tech/);assert.equal(await p.locator('vite-error-overlay,nextjs-portal').count(),0);assert.equal(assets.length,0,'Removed gallery image must never be requested');
+  const bounds=await p.evaluate(()=>{const y=s=>{const r=document.querySelector(s).getBoundingClientRect();return scrollY+r.top};return{hero:y('#inicio'),method:y('#metodo'),partial:y('#metodo')+document.querySelector('#metodo').offsetHeight-innerHeight*.55,contact:y('#contato'),footer:y('.footer'),end:document.documentElement.scrollHeight-innerHeight}});
   const prefix=engine+'-'+width+'x'+height,shots=[];
-  for(const [name,y] of [['hero',0],['partial-earth',bounds.partial],['approach',width<=900?bounds.end-height*.20:bounds.footer-height*.40],['integrated',bounds.end]]){
+  for(const [name,y] of [['hero',bounds.hero],['partial-earth',bounds.partial],['approach',width<=900?bounds.end-height*.20:bounds.footer-height*.40],['integrated',bounds.end]]){
    await go(p,y);if(name==='integrated')await end(p);const s=await state(p);assert.equal(s.overflow,false);assert.equal(s.canvasCount,1);assert.ok(s.painted>0);assert.equal(s.particleStyle,'hybrid-constellation');assert.ok(Number(s.triangleParticles)>0,'Triangular stardust is active');if(name==='integrated'){assert.equal(s.galaxy,undefined,'No galactic card remains');assert.ok(s.painted>0,'Atmosphere remains active');assert.equal(assets.length,0,'No galaxy asset request at page bottom')}
    await p.screenshot({path:out+'/'+prefix+'-'+name+'.png'});shots.push({name,...s});
   }
-  await go(p,0);assert.equal((await state(p)).earthClass.includes('is-continuum'),false,'Original HERO regains ownership');
+  await go(p,bounds.hero);assert.equal((await state(p)).earthClass.includes('is-continuum'),false,'Original HERO regains ownership');
   if(width<=900){
    // V2.6: real mobile globe rotation, richer field, section-specific signatures,
    // native touch feedback and controls that remain independent of the particles.
@@ -55,7 +62,7 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium,webkit').split(','
    const geometry=await p.evaluate(()=>{const e=document.querySelector('#earthJourney'),r=document.querySelector('#inicio .hero-visual').getBoundingClientRect();return{diameter:+e.dataset.diameter,old:Math.min(r.width*.9,410),renderer:e.dataset.renderer}});
    assert.ok(geometry.diameter>geometry.old,'Mobile Earth gains presence in its dedicated visual block');
    if(geometry.renderer==='webgl'){
-    await p.evaluate(()=>{window.__mobileGlobeAngles=[];const before=THREE.Mesh.prototype.onBeforeRender;THREE.Mesh.prototype.onBeforeRender=function(...args){if(this.material?.map)window.__mobileGlobeAngles.push(this.rotation.y);return before.apply(this,args)}});
+    await p.evaluate(()=>{const e=document.querySelector('#earthJourney');let value=e.otFrame;window.__mobileGlobeAngles=[];Object.defineProperty(e,'otFrame',{configurable:true,get:()=>value,set:next=>{value=next;if(next&&Number.isFinite(next.angle))window.__mobileGlobeAngles.push(next.angle)}});});
     await p.waitForFunction(()=>window.__mobileGlobeAngles.length>2&&window.__mobileGlobeAngles.at(-1)>window.__mobileGlobeAngles[0]+.05);
    }else{
     const hash=()=>p.evaluate(()=>{const c=document.querySelector('.earth-journey__canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=0;i<d.length;i+=13)h=Math.imul(h^d[i],16777619);return h>>>0});
