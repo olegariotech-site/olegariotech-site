@@ -36,10 +36,11 @@
     const diameter = isMobile ? Math.min(target.width * 1.04, target.height * 1.02, 560) : Math.min((w - rail) * .45, target.height * 1.05, 610, openingDiameter);
     const baseX = isMobile ? target.left + target.width * .5 : Math.min(target.left + target.width * .52, w - diameter * .53 - 40);
     const radius = diameter * atmosphereScale;
-    const openingCenter = target.top + scrollY + target.height * .48;
+    const pageY = scrollY - (earth.orbit?.height() || 0);
+    const openingCenter = target.top + pageY + target.height * .48;
     // Resolve the opening position first, then let it travel naturally with the document.
     const baseY = isMobile ? target.top + target.height * .5 :
-      Math.max(safeTop + radius, Math.min(openingCenter, safeBottom - radius)) - scrollY;
+      Math.max(safeTop + radius, Math.min(openingCenter, safeBottom - radius)) - pageY;
     const travel = Math.max(1,heroRect.height * .9);
     const progress = reduced.matches || mobile.matches ? 0 : clamp(-heroRect.top / travel);
     const pulse = smooth((progress - .06) / .30);
@@ -55,11 +56,14 @@
       diameter: diameter.toFixed(1), rail: String(rail), animate: String(opacity > .005 && !document.hidden && !reduced.matches && (!mobileHost() || (!mobileRestricted() && cy + diameter * .5 > 0 && cy - diameter * .5 < h)))
     };
     next.ribbonFloor = String((hero.querySelector('.hero-proof')?.getBoundingClientRect().bottom || 0) + 40);
-    Object.assign(earth.dataset, next);
-    earth.style.setProperty('--earth-left', `${cx}px`);
-    earth.style.setProperty('--earth-top', `${cy}px`);
-    earth.style.setProperty('--earth-size', `${diameter}px`);
-    earth.style.setProperty('--earth-opacity', opacity.toFixed(4));
+    earth.orbit?.compose(next, pageY);
+    for (const key in next) {
+      if (earth.dataset[key] !== next[key]) earth.dataset[key] = next[key];
+    }
+    earth.style.setProperty('--earth-left', `${next.centerX}px`);
+    earth.style.setProperty('--earth-top', `${next.centerY}px`);
+    earth.style.setProperty('--earth-size', `${next.diameter}px`);
+    earth.style.setProperty('--earth-opacity', next.opacity);
     earth.style.setProperty('--earth-photo', ((1 - pulse) * (1 - morph)).toFixed(4));
     earth.style.setProperty('--earth-wave', (pulse * morph * opacity).toFixed(4));
     earth.classList.toggle('is-wave', morph > .55 && opacity > .1);

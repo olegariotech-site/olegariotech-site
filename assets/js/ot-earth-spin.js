@@ -10,7 +10,7 @@
   const coarse = matchMedia('(pointer:coarse)');
   const mobileHost = () => compact.matches || coarse.matches;
   const memory = Number(navigator.deviceMemory || 8);
-  const lite = !!navigator.connection?.saveData || memory <= 4 || mobileHost();
+  const lite = memory <= 4 || mobileHost();
   const frameMs = lite ? 50 : 33;
   const mobileRestricted = () => !!navigator.connection?.saveData || Number(navigator.deviceMemory || 8) <= 2 || Number(navigator.hardwareConcurrency || 4) <= 2;
   const mobileFrameMs = () => memory <= 4 ? 66 : 50;
@@ -23,7 +23,7 @@
     rail: +earth.dataset.rail || 0
   });
   let frame = 0, last = 0, angle = -Math.PI / 6, mode = '', requested = false;
-  let renderer, scene, camera, photo, points, material, atmosphere, cityLights;
+
   let ctx, fallbackPhoto, fallbackSurface, fallbackPoints = [];
   const fallbackFrames = new Map();
   let mobileBlend;
@@ -53,77 +53,117 @@
     }
     return result;
   }
-  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; last = 0; }
-  function run(now) {
-    if (!frame || disposed) return;
-    if (now - last >= (mobileHost() ? mobileFrameMs() : continuation ? 66 : frameMs)) {
-      const delta = last ? Math.min(now - last, 100) : frameMs;
-      angle = (angle + delta * Math.PI * 2 / (mobileHost() ? 28000 : 42000)) % (Math.PI * 2);
-      renderFrame(now);
-      last = now;
+  let worker, local, pending, latest, timer, shown=false;
+  const cores=navigator.hardwareConcurrency || 4;
+  const ceiling=memory<=3 || cores<=3 ? 0 : memory<=4 || cores<=5 ? 1 : 2;
+  const levels=['lite','balanced','high'];
+  let tier=ceiling,budget=0,slow=0,stable=0,previous=0;
+  const rate=()=>continuation?66:[66,50,mobileHost()?41:33][tier];
+  const blocking=()=>document.hidden||disposed||suspended||reduced.matches||earth.orbit?.limited();
+  function configure(q){
+    tier=q; budget=slow=stable=0;
+    earth.dataset.quality=levels[q];
+  }
+  // Use windows of delivered frames, never an OS or browser-name test.
+  function adapt(t){
+    if(previous && t-previous<1000){
+      budget++;
+      if(t-previous>rate()*1.65+6)slow++;
+      if(budget>=32){
+        if(slow>=8 && tier>0) configure(tier-1);
+        else if(!slow && tier<ceiling && ++stable>=5)configure(tier+1);
+        else if(slow)stable=0;
+        budget=slow=0;
+      }
     }
-    frame = requestAnimationFrame(run);
+    previous=t;
   }
-  function renderFrame(now) {
-    if (mode !== 'webgl' || !continuation) { draw(now); return; }
-    // The same original shaders, clipped to the visible continuation globe.
-    // Clear the old pose first so a moving orbit cannot leave framebuffer trails.
-    renderer.setScissorTest(false); renderer.clear();
-    const s=continuation,pad=8,r=s.diameter*.53+pad;
-    const x=Math.max(0,s.x-r),y=Math.max(0,innerHeight-s.y-r);
-    const w=Math.max(0,Math.min(innerWidth,s.x+r)-x),h=Math.max(0,Math.min(innerHeight,innerHeight-s.y+r)-y);
-    renderer.setScissor(x,y,w,h);renderer.setScissorTest(true);
-    draw(now);renderer.setScissorTest(false);
+  function stop(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=last=previous=0;
   }
-  function sync() {
-    if (!mode) return;
-    const enabled = !disposed && !suspended && !reduced.matches && (!mobileHost() || !mobileRestricted()) && (continuation?.animate || earth.dataset.animate === 'true') && !document.hidden;
-    if (enabled) { if (!frame) frame = requestAnimationFrame(run); }
-    else { stop(); draw(performance.now()); }
+  function run(now){
+    if(!frame||blocking()){stop();return;}
+    if(now-last>=rate()-.7){
+      const delta=last?Math.min(now-last,100):frameMs;
+      const period=mobileHost()?28000:42000;
+      angle=(angle+delta*(earth.orbit?.speed(period,delta)??(2*Math.PI/period)))%(Math.PI*2);
+      draw(now);
+      last=now;
+    }
+    frame=requestAnimationFrame(run);
   }
-  function resize() {
-    if (mode === 'webgl') {
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1 : 1.4));
-      renderer.setSize(innerWidth, innerHeight, false);
-      const worldHeight = 2 * Math.tan(Math.PI / 9) * 6;
-      camera.left = -worldHeight * innerWidth / innerHeight * .5;
-      camera.right = -camera.left; camera.top = worldHeight * .5; camera.bottom = -camera.top;
-      camera.updateProjectionMatrix();
-    } else if (ctx) {
-      const ratio = Math.min(devicePixelRatio || 1, 1.25);
-      canvas.width = Math.round(innerWidth * ratio); canvas.height = Math.round(innerHeight * ratio);
+  function sync(){
+    if(!mode||blocking()){stop();return;}
+    const show=continuation ? continuation.animate : earth.dataset.animate==='true';
+    if(show){if(!frame)frame=requestAnimationFrame(run);}
+    else {
+      stop();
+      if(continuation || +earth.dataset.opacity>.005)draw(performance.now());
+    }
+  }
+  function resize(){
+    if(ctx){
+      const ratio=Math.min(devicePixelRatio || 1,1.25);
+      canvas.width=Math.round(innerWidth*ratio);canvas.height=Math.round(innerHeight*ratio);
       ctx.setTransform(ratio,0,0,ratio,0,0);
     }
-    if (mode) draw(performance.now());
+    if(mode && !blocking())sync();
   }
-  function draw(now) {
-    const s = state();
-    if (mode === 'webgl') {
-      const worldHeight = 2 * Math.tan(Math.PI / 9) * 6;
-      const unit = worldHeight / innerHeight;
-      const radius = s.diameter * .5 * unit;
-      const anchorX = (s.x - innerWidth * .5) * unit;
-      const anchorY = (innerHeight * .5 - s.y) * unit;
-      photo.position.set(anchorX, anchorY, 0);
-      photo.scale.setScalar(radius);
-      photo.rotation.y = angle; photo.rotation.z = -.09;
-      photo.material.opacity = (1 - s.pulse) * (1 - s.morph);
-      photo.visible = photo.material.opacity > .005;
-      if(cityLights){cityLights.position.copy(photo.position);cityLights.scale.setScalar(radius*1.001);cityLights.rotation.copy(photo.rotation);cityLights.material.uniforms.uOpacity.value=photo.material.opacity;cityLights.visible=photo.visible;}
-      atmosphere.position.copy(photo.position); atmosphere.scale.setScalar(radius * 1.018);
-      atmosphere.visible = s.morph < .25;
-      atmosphere.material.uniforms.uOpacity.value = (1 - s.morph) * 1.2;
-      material.uniforms.uTime.value = now * .001;
-      material.uniforms.uRotation.value = angle;
-      material.uniforms.uRadius.value = radius;
-      material.uniforms.uAnchor.value.set(anchorX,anchorY,0);
-      material.uniforms.uWaveWidth.value = (innerWidth - s.rail) * unit * 1.22;
-      material.uniforms.uWaveCenter.value = s.rail * .5 * unit;
-      material.uniforms.uWaveY.value = -worldHeight * .16;
-      material.uniforms.uMorph.value = s.morph;
-      material.uniforms.uOpacity.value = s.pulse;
-      renderer.render(scene,camera);
-    } else if (ctx) draw2D(now,s);
+  function sizeFor(s){
+    const square=!continuation && !s.pulse && !s.morph;
+    const ratio=Math.min(devicePixelRatio||1,mobileHost()?1.25:1.4)*[.78,.9,1][tier];
+    if(square){
+      // Quantization prevents a GPU allocation for every scroll pixel.
+      const edge=Math.max(192,Math.ceil(s.diameter*1.36*ratio/128)*128);
+      return {square,w:edge,h:edge};
+    }
+    return {square,w:Math.round(innerWidth*ratio),h:Math.round(innerHeight*ratio)};
+  }
+  let lastStyle='';
+  function position({s,box}){
+    const size=s.diameter*1.36;
+    const css=box.square ? 'width:'+size+'px;height:'+size+'px;transform:translate3d('+(s.x-size/2)+'px,'+(s.y-size/2)+'px,0)' : '';
+    if(css!==lastStyle){canvas.style.cssText=css;lastStyle=css;}
+  }
+  function complete(result){
+    const pose=pending;
+    pending=null;
+    if(!pose || disposed)return;
+    if(!shown){
+      shown=true;
+      clearTimeout(timer);
+      earth.classList.add('is-rendering');
+      earth.dataset.renderer='webgl';
+      performance.mark('ot-earth-first-frame',{detail:result.timings});
+    }
+    if(earth.dataset.particleCount!==String(result.particles))earth.dataset.particleCount=String(result.particles);
+    // Minimal per-frame evidence, outside DOM mutation and style recalculation.
+    earth.otFrame={angle:pose.angle,t:performance.now(),arcs:result.arcs,box:pose.box};
+    adapt(earth.otFrame.t);
+    position(latest?.box.square&&pose.box.square?latest:pose);
+    if(latest && !blocking() && (continuation||+earth.dataset.opacity>.005)){
+      const next=latest;latest=null;send(next);
+    }else latest=null;
+  }
+  function send(pose){
+    pending=pose;
+    if(worker)worker.postMessage(pose);
+    else try{complete({...local.render(pose),timings:local.timings});}catch{fail();}
+  }
+  function draw(now){
+    const s=state();
+    if(mode==='canvas2d'){draw2D(now,s);return;}
+    const pose={type:'draw',s,angle,now,width:innerWidth,height:innerHeight,quality:tier,
+      box:sizeFor(s),links:earth.orbit?.links()||0,first:!shown};
+    if(pending){latest=pose;return;}
+    send(pose);
+  }
+  function stopWorker(){
+    clearTimeout(timer);
+    worker?.terminate();worker=null;
+    local?.dispose();local=null;
+    latest=pending=null;
   }
   function draw2D(now,s) {
     const w = innerWidth, h = innerHeight, time = now * .001;
@@ -131,7 +171,7 @@
     const radius = s.diameter * .5;
     // Mobile uses the same spherical surface in the HERO and continuation, with
     // interpolated cached frames; desktop keeps its approved fallback unchanged.
-    const continuedPhoto=continuation||(mobileHost()&&!reduced.matches&&!mobileRestricted())?fallbackSphere():null;
+    const continuedPhoto=earth.orbit?.coversSky()||continuation||(mobileHost()&&!reduced.matches&&!mobileRestricted())?fallbackSphere():null;
     if ((continuedPhoto||fallbackPhoto) && s.pulse < 1) {
       ctx.globalAlpha = (1 - s.pulse) * (1 - s.morph);
       ctx.save();
@@ -194,7 +234,7 @@
     g.putImageData(out,0,0);if(fallbackFrames.size>=6)fallbackFrames.delete(fallbackFrames.keys().next().value);fallbackFrames.set(key,c);return c;
   }
   function fallback() {
-    if (renderer) renderer.dispose();
+    stopWorker();
     const replacement = document.createElement('canvas');
     replacement.className = canvas.className; replacement.setAttribute('aria-hidden','true');
     canvas.replaceWith(replacement); canvas = replacement;
@@ -220,81 +260,71 @@
     map.onerror = () => { requested=false; earth.dataset.renderer='static'; /* CSS photo remains available; visibility/focus may retry. */ };
     map.src=textureURL;
   }
-  function init() {
-    try {
-      const context = canvas.getContext('webgl2', {alpha:true,antialias:!lite,powerPreference:'low-power'}) || canvas.getContext('webgl', {alpha:true,antialias:!lite,powerPreference:'low-power'});
-      if (!context) { fallback(); return; }
-      renderer = new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:!lite,powerPreference:'low-power'});
-      renderer.setClearColor(0x000000,0); renderer.outputEncoding=THREE.sRGBEncoding;
-      scene = new THREE.Scene(); camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,100); camera.position.z=6;
-      scene.add(new THREE.AmbientLight(0x6498ef,.2));
-      const sun = new THREE.DirectionalLight(0xd1eaff,1.55); sun.position.set(3,5,2); scene.add(sun);
-      new THREE.TextureLoader().load(textureURL, texture => {
-        try {
-          texture.encoding=THREE.sRGBEncoding;
-          photo = new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.MeshPhongMaterial({map:texture,transparent:true,shininess:14,specular:0x174470,depthWrite:false}));
-          scene.add(photo);
-          new THREE.TextureLoader().load('/assets/img/orbit/nasa-city-lights-2048.webp',lights=>{
-            if(disposed){lights.dispose();return;}
-            cityLights=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uLights:{value:lights},uOpacity:{value:1}},vertexShader:'varying vec2 vUv; varying vec3 vNormal; void main(){vUv=uv;vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D uLights;uniform float uOpacity;varying vec2 vUv;varying vec3 vNormal;void main(){vec3 tex=texture2D(uLights,vUv).rgb;float intensity=max(tex.r,max(tex.g,tex.b));float cities=smoothstep(.27,.78,intensity);float night=1.-smoothstep(-.2,.75,dot(normalize(vNormal),normalize(vec3(3.,5.,2.))));gl_FragColor=vec4(1.,.72,.34,cities*(.18+night*.82)*uOpacity);}' }));scene.add(cityLights);draw(performance.now());
-          });
-          atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1,40,24),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{uOpacity:{value:.24}},vertexShader:'varying vec3 vNormal; varying vec3 vView; void main(){vec4 p=modelViewMatrix*vec4(position,1.);vNormal=normalize(normalMatrix*normal);vView=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float uOpacity; varying vec3 vNormal; varying vec3 vView; void main(){float rim=pow(1.-abs(dot(vNormal,vView)),3.);gl_FragColor=vec4(.28,.70,1.,rim*uOpacity);}'}));
-          scene.add(atmosphere);
-          const data = sample(texture.image,lite?256:512,lite?128:256,2);
-          if (!data.length) throw new Error('Empty Earth texture');
-          const positions=[], targets=[], phases=[];
-          const cols=Math.ceil(Math.sqrt(data.length*1.8)), rows=Math.ceil(data.length/cols);
-          data.forEach((p,i)=>{positions.push(p[0],p[1],p[2]);phases.push(p[3]);targets.push((i%cols)/Math.max(1,cols-1)-.5,Math.floor(i/cols)/Math.max(1,rows-1));});
-          const geometry=new THREE.BufferGeometry();
-          geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-          geometry.setAttribute('aTarget',new THREE.Float32BufferAttribute(targets,2));
-          geometry.setAttribute('aPhase',new THREE.Float32BufferAttribute(phases,1));
-          material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uRotation:{value:angle},uRadius:{value:1},uAnchor:{value:new THREE.Vector3()},uMorph:{value:0},uOpacity:{value:0},uWaveWidth:{value:6},uWaveCenter:{value:0},uWaveY:{value:-1}},vertexShader:`
-            attribute vec2 aTarget; attribute float aPhase;
-            uniform float uTime,uRotation,uRadius,uMorph,uOpacity,uWaveWidth,uWaveCenter,uWaveY;
-            uniform vec3 uAnchor; varying float vAlpha,vColor;
-            void main(){
-              float c=cos(uRotation),s=sin(uRotation);
-              vec3 globe=vec3(position.x*c+position.z*s,position.y,-position.x*s+position.z*c);
-              float breath=sin(aPhase+uTime*.8)*.009;
-              globe=globe*(uRadius+breath)+uAnchor;
-              float x=aTarget.x*uWaveWidth;
-              float y=sin(x*1.7+uTime*.65+aTarget.y*3.)*.26+cos(x*2.7-aTarget.y*5.+uTime*.35)*.09;
-              vec3 wave=vec3(x+uWaveCenter,uWaveY+y-aTarget.y*.65,(aTarget.y-.5)*4.2);
-              vec3 p=mix(globe,wave,uMorph);
-              vec4 mv=modelViewMatrix*vec4(p,1.);
-              gl_Position=projectionMatrix*mv;
-              gl_PointSize=clamp(1.9*(6./max(1.,-mv.z)),.7,3.8);
-              float edge=smoothstep(0.,.08,aTarget.x+.5)*(1.-smoothstep(.92,1.,aTarget.x+.5));
-              float front=clamp((-position.x*s+position.z*c)*.7+.35,.08,1.);
-              vAlpha=uOpacity*mix(front,edge*(.38+aTarget.y*.5),uMorph);
-              vColor=mix(position.y*.45+.5,aTarget.y,uMorph);
-            }`,fragmentShader:`
-              varying float vAlpha,vColor;
-              void main(){float d=distance(gl_PointCoord,vec2(.5));if(d>.5)discard;
-              float a=(1.-smoothstep(.05,.5,d))*vAlpha;
-              vec3 color=mix(vec3(.40,.91,.98),vec3(.66,.43,.96),clamp(vColor,0.,1.));
-              gl_FragColor=vec4(color,a);}
-            `});
-          points=new THREE.Points(geometry,material); points.frustumCulled=false; scene.add(points);
-          mode='webgl'; earth.dataset.renderer=mode; earth.dataset.particleCount=String(data.length);
-          earth.classList.add('is-rendering'); resize(); sync();
-        } catch { fallback(); }
-      },undefined,fallback);
-    } catch { fallback(); }
+  const asset=path=>new URL(path,document.baseURI).href;
+  const scriptURL='/assets/js/ot-earth-scene.js?v=11';
+  let recovering=false;
+  function fail(){
+    if(recovering||disposed)return;
+    recovering=true;
+    configure(0);
+    stop();mode='';
+    earth.classList.remove('is-rendering');
+    earth.dataset.engine='fallback';
+    earth.dataset.renderer='static';
+    fallback();
   }
-  function load() {
-    if (requested || disposed || suspended || (mobileHost() && document.hidden) || reduced.matches || (mobileHost() && mobileRestricted())) return;
+  function ready(){
+    if(disposed||recovering)return;
+    mode='webgl';
+    clearTimeout(timer);
+    sync();
+  }
+  function script(src){
+    return new Promise((resolve,reject)=>{
+      const node=document.createElement('script');
+      node.async=true;node.onload=resolve;node.onerror=reject;
+      node.src=src;document.head.append(node);
+    });
+  }
+  async function start(){
+    if(blocking()){requested=false;return;}
+    configure(ceiling);
+    const options={type:'init',vendor:asset('/assets/js/vendor/three-r128.min.js'),
+      base:asset(textureURL),night:asset('/assets/img/orbit/nasa-city-lights-2048.webp'),quality:tier};
+    timer=setTimeout(fail,15000);
+    try{
+      if(window.Worker&&canvas.transferControlToOffscreen&&window.createImageBitmap){
+        worker=new Worker(scriptURL);
+        worker.onerror=fail;
+        worker.onmessage=({data})=>{
+          if(data.type==='ready')ready();
+          else if(data.type==='done')complete(data);
+          else fail();
+        };
+        const surface=canvas.transferControlToOffscreen();
+        earth.dataset.engine='worker';
+        worker.postMessage({...options,canvas:surface},[surface]);
+      }else{
+        earth.dataset.engine='main';
+        await Promise.all([script(options.vendor),script(scriptURL)]);
+        if(disposed||recovering)return;
+        local=window.otEarthScene;
+        await local.init({...options,canvas},fail);
+        ready();
+      }
+    }catch{fail();}
+  }
+  function load(){
+    if(requested||blocking()||(mobileHost()&&mobileRestricted()))return;
     requested=true;
-    if (window.THREE) { init(); return; }
-    const script=document.createElement('script'); script.src='/assets/js/vendor/three-r128.min.js';
-    script.onload=init; script.onerror=fallback; document.head.appendChild(script);
+    // Let first paint and accessible navigation proceed before GPU setup.
+    requestAnimationFrame(()=>requestAnimationFrame(start));
   }
   earth.addEventListener('ot-earth-continuum',event=>{
     // Dataset remains owned by the original timeline. Do not rewrite its hero values.
     const p=Number(earth.dataset.opacity)<.005?event.detail:null;
     continuation=p?{...p,pulse:0,morph:0,rail:0}:null;
-    if(points)points.visible=!continuation;
+
     earth.classList.toggle('is-continuum',!!continuation);
     earth.style.setProperty('--continuum-opacity',String(p?.opacity||0));
     sync();
@@ -305,15 +335,15 @@
   });
   function resume() { load(); resize(); sync(); }
   addEventListener('resize',()=>{resize();if(mobileHost())sync();},{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(mobileHost())load();sync();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();sync();});
   addEventListener('focus',()=>{if(mobileHost())resume();});
   reduced.addEventListener('change',()=>{load();sync();});
   compact.addEventListener('change',resume);
   navigator.connection?.addEventListener('change',()=>{load();sync();});
-  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();stop();mode='';earth.classList.remove('is-rendering');fallback();});
-  // On mobile, pause the host's document without destroying its renderer. A real
-  // unload releases the document's resources; a retained WebView can resume either flag.
-  addEventListener('pagehide',()=>{suspended=true;stop();if(mobileHost())return;disposed=true;renderer?.dispose();points?.geometry.dispose();material?.dispose();photo?.geometry.dispose();photo?.material.map?.dispose();photo?.material.dispose();atmosphere?.geometry.dispose();atmosphere?.material.dispose();cityLights?.geometry.dispose();cityLights?.material.uniforms.uLights.value.dispose();cityLights?.material.dispose();});
-  addEventListener('pageshow',event=>{if(mobileHost()&&!disposed){suspended=false;resume();}else if(event.persisted){disposed=false;location.reload();}});
+  addEventListener('pagehide',event=>{
+    suspended=true; stop();
+    if(!event.persisted){disposed=true;stopWorker();fallbackFrames.clear();}
+  });
+  addEventListener('pageshow',()=>{suspended=false;resume();});
   load();
 })();

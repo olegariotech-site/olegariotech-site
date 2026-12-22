@@ -85,7 +85,9 @@
     const release=smooth(1-opacity*(1-pulse*.65));
     const cx=Number(earth.dataset.centerX)||width*.78,cy=Number(earth.dataset.centerY)||height*.5;
     const radius=(Number(earth.dataset.diameter)||540)*.5;
-    const count=Math.round((constrained()?40:compact.matches?mobileCount():particles.length)*budget);
+    const detail = earth.dataset.quality;
+    const scale = detail==='lite' ? .42 : detail==='balanced' ? .75 : 1;
+    const count=Math.round((constrained()?40:compact.matches?mobileCount():particles.length)*budget*scale);
     layer.dataset.particles=String(count);
     layer.dataset.triangleParticles=String(Math.ceil(count/7));
     layer.dataset.particleStyle='hybrid-constellation';
@@ -172,6 +174,7 @@
   }
   function draw() {
     context.clearRect(0,0,width,height);
+    if(earth.orbit?.coversSky())return;
     continuum();dust(clock);ribbon(reduced.matches||constrained()?0:clock);
   }
   function globe(x,y,diameter,opacity) {
@@ -232,7 +235,7 @@
   }
   function stop() { if(frame)cancelAnimationFrame(frame);frame=last=0; }
   function tick(now) {
-    const interval=compact.matches?50:33;
+    const interval=earth.dataset.quality==='lite'?66:compact.matches||earth.dataset.quality==='balanced'?50:33;
     if(now-last>=interval){
       const delta=last?Math.min(now-last,100)/1000:interval/1000;
       clock+=delta;
@@ -249,7 +252,7 @@
   function sync() {
     // Fixed orbit layout boxes; transform alone reproduces the measured original geometry.
     earth.style.setProperty('--continuum-orbit-scale',String((Number(earth.dataset.diameter)||540)/540));
-    if(document.hidden||hidden){stop();return;}
+    if(document.hidden||hidden||earth.orbit?.coversSky()){stop();return;}
     if(reduced.matches||constrained()){stop();draw();}
     else if(!frame)frame=requestAnimationFrame(tick);
   }

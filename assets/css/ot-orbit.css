@@ -1,0 +1,61 @@
+/* Inactive by default. A missing controller leaves the original page at y=0. */
+#otOrbit[hidden],#orbitReplay[hidden]{display:none!important}
+#otOrbit{height:280vh;height:280svh;overflow-anchor:none}
+.orbit-stage{position:fixed;inset:0;z-index:130;overflow:hidden;pointer-events:none;isolation:isolate;color:#f6f8ff;font-family:Inter,system-ui,sans-serif}
+body:not(.orbit-live) .orbit-stage{display:none}
+.orbit-live :is(.topbar,.desktop-rail,.mobile-header,.mobile-nav,.experience-controls,.scroll-progress,.page){
+  opacity:var(--arrival,0);visibility:hidden
+}
+.orbit-live.orbit-arriving :is(.topbar,.desktop-rail,.mobile-header,.mobile-nav,.experience-controls,.scroll-progress,.page){visibility:visible}
+.orbit-live .skip-link:focus{z-index:140}
+.orbit-live #earthJourney{opacity:1}
+.orbit-live #earthJourney::before{opacity:calc(.38 + var(--arrival,0)*.62)}
+.orbit-live #earthJourney::after,.orbit-live .ot-atmosphere{opacity:var(--arrival,0)}
+.orbit-live .earth-journey__orbits{opacity:calc(.8 * var(--arrival,0))}
+.orbit-sky{position:absolute;inset:0;background:#010206 url('../img/orbit/ot-orbit-sky.webp') center/cover;transform:scale(var(--sky-scale,1));opacity:calc(1 - var(--arrival,0))}
+.orbit-glass{position:absolute;inset:0;background:url('../img/orbit/ot-orbit-frame.webp') center/100% 100% no-repeat;transform:perspective(100vmax) translateZ(var(--depth,0px));opacity:var(--frame-alpha,1)}
+@media (orientation:portrait){.orbit-glass{background-image:url('../img/orbit/ot-orbit-portrait.webp')}}
+.orbit-tools{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;top:max(24px,env(safe-area-inset-top));left:max(5vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right))}
+.orbit-hint,.orbit-enter{display:inline-flex;gap:10px;align-items:center;font-size:clamp(13px,1.08vw,16px);font-weight:550;letter-spacing:-.01em;white-space:nowrap}
+.orbit-hint{color:#e2e9fb;text-shadow:0 1px 6px #000,0 0 10px #000}
+.orbit-hint svg{color:#6ee8fa}
+.orbit-enter{pointer-events:auto;min-height:46px;padding:10px 19px;color:#eaffff;background:rgba(5,13,26,.93);border-radius:99px;border:1px solid #82e9ff99;box-shadow:0 2px 18px #0007;text-decoration:none}
+.orbit-enter svg{color:#67e8f9}
+.orbit-enter:hover{background:#153448;border-color:#8cedff}
+.orbit-enter:focus-visible,#orbitReplay:focus-visible{outline:3px solid #9cf6ff;outline-offset:4px}
+.orbit-message{position:absolute;inset:0}
+.orbit-message p{position:absolute;top:49%;left:9%;width:39%;margin:0;transform:translateY(calc(-50% + var(--lift,0px)));opacity:0;font:700 clamp(35px,min(4.3vw,8.3vh),89px)/1.065 'Space Grotesk',Inter,system-ui,sans-serif;letter-spacing:-.052em;text-wrap:balance}
+.orbit-message p:first-child{opacity:1;width:100%;left:0;text-align:center;top:66%;font-size:clamp(34px,min(4.3vw,7.1vh),80px)}
+.orbit-message p span{color:#8ce8ff;background:linear-gradient(108deg,#80f2ff,#80b7ff 54%,#b695ff);background-clip:text;-webkit-text-fill-color:transparent}
+.orbit-message p:last-child{font-size:clamp(31px,min(3.75vw,6.8vh),76px)}
+.orbit-message img{display:block;width:clamp(72px,13vh,158px);height:auto;margin-bottom:2.4vh}
+@media(orientation:portrait){
+  .orbit-message p,.orbit-message p:first-child,.orbit-message p:last-child{left:7%;width:86%;top:69%;text-align:center;font-size:clamp(27px,min(8.6vw,4.7vh),56px)}
+  .orbit-message p:first-child{font-size:clamp(27px,8.25vw,56px);top:63%}
+  .orbit-message p:last-child{top:71%;font-size:clamp(26px,min(7.9vw,4.35vh),51px)}
+  .orbit-message img{width:clamp(57px,10svh,115px);margin:0 auto 1.5vh}
+  .orbit-tools{top:max(6.8svh,calc(env(safe-area-inset-top) + 8px))}
+}
+@media(max-width:480px){
+  .orbit-hint,.orbit-enter{font-size:12px;gap:5px}
+  .orbit-enter{padding:9px 13px;min-height:44px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .orbit-tools{top:max(9px,env(safe-area-inset-top))}
+  .orbit-message p,.orbit-message p:last-child{font-size:min(4.5vw,7.9vh)}
+  .orbit-message p:first-child{font-size:min(5.3vw,8vh);top:68%}
+  .orbit-message img{width:14vh;margin-bottom:1.5vh}
+}
+@media(forced-colors:active){.orbit-message p span{-webkit-text-fill-color:currentColor}}
+.orbit-message{bottom:var(--notice,0px)}
+/* Keep the original square slot and optical center with the tightly cropped alpha asset. */
+.orbit-message img{aspect-ratio:1;object-fit:contain;transform:translateY(-2.65%) scale(.44)}
+@media(orientation:landscape) and (max-height:549px){
+  .orbit-message{transform:translateY(24px)}
+  .orbit-message p,.orbit-message p:last-child{font-size:min(4vw,6.95vh)}
+  .orbit-message p:first-child{top:68%;font-size:7.1vh}
+  .orbit-message img{width:11vh}
+}
+/* Existing home anchors must not stop just inside the scroll track. */
+@media(min-width:901px){body[data-page="home"] #otOrbit:not([hidden]) ~ .page #inicio{scroll-margin-top:calc(0px - var(--ot-header-height))}}
+@media(max-width:900px){body[data-page="home"] #otOrbit:not([hidden]) ~ .page #inicio{scroll-margin-top:calc(var(--top) + var(--ot-safe-top,0px) - var(--ot-header-height))}}
