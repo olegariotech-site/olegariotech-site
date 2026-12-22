@@ -340,9 +340,12 @@
   reduced.addEventListener('change',()=>{load();sync();});
   compact.addEventListener('change',resume);
   navigator.connection?.addEventListener('change',()=>{load();sync();});
-  addEventListener('pagehide',event=>{
-    suspended=true; stop();
-    if(!event.persisted){disposed=true;stopWorker();fallbackFrames.clear();}
+  // Retained mobile hosts may emit pagehide/pageshow with persisted=false.
+  // Pause submissions in both cases; a real document unload releases its
+  // dedicated worker and canvas with the document. Never permanently disable
+  // a live document solely because the BFCache flag is false.
+  addEventListener('pagehide',()=>{
+    suspended=true; stop(); latest=null;
   });
   addEventListener('pageshow',()=>{suspended=false;resume();});
   load();
