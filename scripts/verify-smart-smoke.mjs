@@ -47,8 +47,8 @@ async function visit(path,width){
   if(path==='/'){
    await page.locator('#projectStage[data-interactive=true]').waitFor();
    const hero=page.locator('#inicio');
-   const primary=hero.getByRole('link',{name:'Solicitar orçamento no WhatsApp',exact:true});
-   const secondary=hero.getByRole('link',{name:'Fazer meu diagnóstico gratuito',exact:true});
+   const primary=hero.getByRole('link',{name:'Solicitar orçamento',exact:true});
+   const secondary=hero.getByRole('link',{name:'Diagnóstico Digital gratuito',exact:true});
    for(const link of [primary,secondary]){
     assert.ok(await link.isVisible());
     assert.ok((await link.boundingBox()).height>=48,'Touch-friendly hero CTA');
@@ -153,8 +153,59 @@ async function verifyStaticHome(){
  }finally{await context.close();}
 }
 
+async function checkResponsiveHome(){
+ for(const [width,height] of [[360,800],[390,844],[430,932],[768,1024],[1366,768],[1440,900],[1920,1080]]){
+  const c=await browser.newContext({viewport:{width,height},reducedMotion:'no-preference',serviceWorkers:'block'});
+  try{
+   await c.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await c.addInitScript(()=>{
+    Object.defineProperty(navigator,'hardwareConcurrency',{configurable:true,get:()=>8});
+    Object.defineProperty(navigator,'deviceMemory',{configurable:true,get:()=>8});
+   });
+   const page=await c.newPage();
+   await page.goto(origin+'/');
+   await page.locator('[data-consent-reject]').click();
+   await page.reload();
+   await page.locator('#projectStage[data-interactive=true]').waitFor({state:'attached'});
+   const enter=page.locator('#otOrbit .orbit-enter');
+   await enter.waitFor();
+   const track=await page.locator('#otOrbit').evaluate(x=>x.offsetHeight);
+   for(const [i,ratio] of [0,.28,.53,.78,.53,.28,0].entries()){
+    await page.evaluate(top=>scrollTo({top,behavior:'instant'}),ratio*track);
+    await page.waitForFunction(n=>Number(getComputedStyle(document.querySelectorAll('.orbit-message p')[n]).opacity)>.9,[0,1,2,3,2,1,0][i],{timeout:6000});
+   }
+   await enter.click();
+   await page.waitForFunction(()=>!document.body.classList.contains('orbit-live'));
+   await page.evaluate(()=>document.fonts.ready);
+   const geo=await page.evaluate(()=>({height:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth-innerWidth,cta:document.querySelector('#inicio .btn-primary').getBoundingClientRect().bottom}));
+   console.log('OT21_LAYOUT',engine,width,JSON.stringify(geo));
+   assert.ok(geo.overflow<=2&&geo.cta>0&&geo.cta<=height);
+   assert.equal(await page.locator('#metodo .method-card').count(),4);
+   assert.equal(await page.locator('#ecossistema .ot-method-deliveries__item').count(),9);
+   for(const link of await page.locator('main a[data-generate-lead]').all()){
+    const target=new URL(await link.getAttribute('href'));
+    assert.equal(target.origin+target.pathname,'https://wa.me/5511912459144');
+    assert.ok(target.searchParams.get('text')?.trim());
+   }
+   if(width<=900){
+    const list=page.locator('.featured-projects'),links=list.locator('[data-featured-project]');
+    assert.ok(await list.evaluate(e=>e.scrollWidth>e.clientWidth&&e.children[1].getBoundingClientRect().left<e.getBoundingClientRect().right));
+    await links.first().focus();await page.keyboard.press('ArrowRight');
+    assert.ok(await links.nth(1).evaluate(x=>x===document.activeElement));
+    await page.keyboard.press('Home');
+    assert.ok(await links.first().evaluate(x=>x===document.activeElement));
+   }
+   await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+   await page.waitForFunction(()=>scrollY>document.documentElement.scrollHeight-innerHeight-4);
+   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await enter.waitFor();
+   report.push({engine,width,height,mode:'orbit-commercial',...geo,status:'PASS'});
+  }finally{await c.close()}
+ }
+}
+
 try{
  await verifyStaticHome();
+ await checkResponsiveHome();
  for(const width of [390,1366])for(const path of ['/','/diagnostico-digital/'])await visit(path,width);
  if(engine==='chromium')for(const path of ['/criacao-de-sites-valinhos/','/criacao-de-sites-campinas/','/criacao-de-sites-vinhedo/','/presenca-no-google/','/anuncios-google-instagram/','/produtos/','/cookies/','/privacidade/'])await visit(path,390);
 }finally{await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));await browser.close();await new Promise(r=>server.close(r));}
