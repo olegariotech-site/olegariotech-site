@@ -7,12 +7,12 @@ export const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&am
 // Featured proof reuses the same approved catalog; no second editorial dataset.
 export function renderFeatured(projects,keys=featuredOrder){
   if(!keys.length)return '';
-  return `<div class="featured-projects" aria-label="Projetos em destaque">${keys.map(key=>{
+  return `<div class="featured-projects" role="region" aria-label="Projetos em destaque">${keys.map(key=>{
     const p=projects[key],review=p.testimonial;
     return `<article class="featured-project" aria-labelledby="featured-${key}">
       <div class="featured-project__visual"><img src="${escapeHTML(p.featuredImage.src)}" alt="" width="${p.featuredImage.width}" height="${p.featuredImage.height}" loading="lazy" decoding="async" fetchpriority="low"></div>
       <div class="featured-project__body"><span class="featured-project__status">${p.type==='solution'?'Solução OT':'Projeto real'} · ${escapeHTML(p.category)}</span><h3 id="featured-${key}">${escapeHTML(p.title)}</h3>
-      ${review?`<figure class="featured-project__review"><blockquote>“${escapeHTML(review.quote)}”</blockquote><figcaption><strong>${escapeHTML(review.author)}</strong><a href="${escapeHTML(review.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ver listagem geral de avaliações da Olegario Tech no Google — ${escapeHTML(review.author)}">Avaliações da OT no Google ↗</a></figcaption></figure>`:''}
+      ${p.featuredSummary?`<p class="project-summary">${escapeHTML(p.featuredSummary)}</p>`:''}\n      ${review?`<figure class="featured-project__review"><blockquote>“${escapeHTML(review.quote)}”</blockquote><figcaption><strong>${escapeHTML(review.author)}</strong><a href="${escapeHTML(review.source)}" target="_blank" rel="noopener noreferrer" aria-label="Ver listagem geral de avaliações da Olegario Tech no Google — ${escapeHTML(review.author)}">Avaliações da OT no Google ↗</a></figcaption></figure>`:''}
       <a class="featured-project__open" data-featured-project="${key}" href="${escapeHTML(p.link)}" target="_blank" rel="noopener noreferrer">Ver projeto <span aria-hidden="true">↗</span></a></div>
     </article>`;
   }).join('')}</div>`;
@@ -48,7 +48,7 @@ export function renderCase(key,p,asset){
     <p class="case-segment">${escapeHTML(p.segment)}</p>
     <span class="delivery-label meta">${concept?'Proposta do conceito':'Entrega OT'}</span>
     <p class="case-description">${escapeHTML(p.text)}</p>
-    <div class="case-actions"><a class="btn btn-primary" data-project-link href="${escapeHTML(p.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(p.cta)} <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" data-generate-lead href="${escapeHTML(leadHref)}" target="_blank" rel="noopener noreferrer">Quero uma estrutura parecida <span aria-hidden="true">↗</span></a></div>
+    <div class="case-actions"><a class="btn btn-primary" data-project-link href="${escapeHTML(p.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(p.cta)} <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" data-generate-lead href="${escapeHTML(leadHref)}" target="_blank" rel="noopener noreferrer">Solicitar orçamento <span aria-hidden="true">↗</span></a></div>
   </div>
   <div class="case-media">
     <div class="media-tools"><span class="media-label">${concept?'Conceito OT':'O site como produto'}</span>${concept?'':`<div class="view-switch" role="group" aria-label="Apresentação do projeto"><button type="button" data-kind="website" aria-pressed="true">Website</button><button type="button" data-kind="brand" aria-pressed="false">Identidade</button></div>`}</div>
@@ -196,14 +196,26 @@ async function open(key){
   stage.scrollIntoView({block:'start',behavior:'instant'});
   stage.focus({preventScroll:true});
 }
-document.querySelectorAll('[data-featured-project]').forEach(link=>{
+document.querySelectorAll('[data-featured-project],[data-sector-project]').forEach(link=>{
   link.setAttribute('aria-controls','projectStage');
   link.addEventListener('click',async event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
     event.preventDefault();
-    const key=link.dataset.featuredProject;
+    const key=link.dataset.featuredProject||link.dataset.sectorProject;
     await open(key);
   });
+});
+const gallery=document.querySelector('.featured-projects');
+gallery?.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||gallery.scrollWidth<=gallery.clientWidth)return;
+  const cards=[...gallery.querySelectorAll('.featured-project')];
+  const i=cards.indexOf(event.target.closest('.featured-project'));
+  const index={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:cards.length-1}[event.key];
+  if(i<0||!Number.isInteger(index))return;
+  event.preventDefault();
+  const card=cards[Math.max(0,Math.min(index,cards.length-1))];
+  card.querySelector('.featured-project__open').focus({preventScroll:true});
+  card.scrollIntoView({block:'nearest',inline:'start',behavior:'instant'});
 });
 window.OTProjectShowroom={select,open};
 }

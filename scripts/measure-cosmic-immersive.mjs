@@ -59,5 +59,89 @@ for(const [width,height] of [[1440,900],[390,844]])for(const reduced of [false,t
  report.runs.push({version,width,height,reduced,sample,initial,tailPaintsPerSecond:tail.paintsPerSecond,tailCanvasJSSubmissionP95ms:sorted[Math.floor(sorted.length*.95)]||0,tailTransferredBytes:await page.evaluate(()=>performance.getEntriesByType('resource').reduce((n,e)=>n+e.encodedBodySize,0)),projectRenderReadyMs:projectReady,maxEventTimingMs:result.event,journeyCLS:result.cls,journeyLongTasks:result.longTasks,errors});await c.close();
  await writeFile(output+'/performance-'+requestedRenderer+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify({version,width,reduced,sample,renderer:initial.renderer,lcp:initial.lcp,cls:initial.cls,bytes:initial.bytes}));
 }
+// Compare the same initial state in every viewport. Keep alternate tracks test-only.
+{
+ const measurements=[];
+ for(const [width,height] of [[360,800],[390,844],[430,932],[768,1024],[1366,768],[1440,900],[1920,1080]]){
+  if(requestedRenderer!=='webgl'&&width!==390)continue;
+  for(const [version,port] of versions){
+   const origin='http://127.0.0.1:'+port;
+   const c=await browser.newContext({viewport:{width,height},reducedMotion:'no-preference',serviceWorkers:'block'});
+   await c.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await c.addInitScript(forceCanvas=>{
+    if(forceCanvas){
+     Object.defineProperty(HTMLCanvasElement.prototype,'transferControlToOffscreen',{configurable:true,value:undefined});
+     const get=HTMLCanvasElement.prototype.getContext;
+     HTMLCanvasElement.prototype.getContext=function(t,...a){return t.includes('webgl')?null:get.call(this,t,...a)};
+    }
+    localStorage.setItem('ot_consent_preferences_v2',JSON.stringify({analytics:'denied',marketing:'denied'}));
+    Object.defineProperty(navigator,'hardwareConcurrency',{configurable:true,get:()=>8});
+    Object.defineProperty(navigator,'deviceMemory',{configurable:true,get:()=>8});
+   },requestedRenderer==='canvas2d');
+   const p=await c.newPage();
+   for(const variant of version==='v23'&&width<=430?[0,230]:[0]){
+    if(variant)await p.route('**/ot-orbit.css*',async route=>{
+     const res=await route.fetch();
+     await route.fulfill({response:res,body:(await res.text()).replaceAll('250svh','230svh').replaceAll('250vh','230vh')});
+    });
+    await p.goto(origin+'/');
+    await p.waitForFunction(()=>document.body.classList.contains('orbit-live')&&document.querySelector('#projectStage[data-interactive=true]')&&document.querySelector('#prova'));
+    await p.evaluate(()=>document.fonts.ready);
+    const track=await p.locator('#otOrbit').evaluate(e=>e.offsetHeight);
+    const label=[version,width,variant||'default'].join('-');
+    const go=async y=>{await p.evaluate(top=>scrollTo({top,behavior:'instant'}),y);await p.waitForTimeout(400)};
+    const scene=[];
+    for(const [i,f] of [0,.28,.53,.78].entries()){
+     await go(track*f);
+     const box=await p.locator('.orbit-message p').nth(i).evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return {top:Math.round(r.top),bottom:Math.round(r.bottom),visible:+getComputedStyle(el).opacity>.9&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight};
+     });
+     scene.push(box);
+     if(width===390||width===1366)await p.screenshot({path:resolve(output,label+'-scene-'+i+'.jpg'),quality:76});
+    }
+    await go(track);
+    await p.waitForFunction(()=>!document.body.classList.contains('orbit-live'));
+    const dims=await p.evaluate(()=>({total:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth-innerWidth,cta:Math.ceil(document.querySelector('#inicio .btn-primary').getBoundingClientRect().bottom),parts:[...document.querySelectorAll('main .section,#prova')].map(x=>[x.id,x.offsetHeight])}));
+    if(width===390||width===1366){
+     for(const id of ['inicio','projetos','ecossistema','metodo']){
+      if(id!=='inicio')await go(await p.locator('#'+id).evaluate(x=>x.getBoundingClientRect().top+scrollY-(innerWidth<900?64:76)));
+      await p.screenshot({path:resolve(output,label+'-'+id+'.jpg'),quality:80});
+     }
+    }
+    let motion=null;
+    if(width===390){
+     await go(0);
+     await p.waitForFunction(()=>['webgl','canvas2d'].includes(document.querySelector('#earthJourney').dataset.renderer));
+     motion=await p.evaluate(async track=>{
+      const earth=document.querySelector('#earthJourney'), renderer=earth.dataset.renderer;
+      const original=CanvasRenderingContext2D.prototype.clearRect;
+      let paints=0,frame=earth.otFrame;
+      if(renderer==='canvas2d'){
+       CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.matches('.earth-journey__canvas'))paints++;return original.apply(this,a)};
+      }else Object.defineProperty(earth,'otFrame',{configurable:true,get:()=>frame,set:value=>{paints++;frame=value}});
+      const gaps=[];
+      const start=performance.now();
+      let prev=start;
+      await new Promise(done=>requestAnimationFrame(function tick(){
+       const now=performance.now(),progress=Math.min(2,(now-start)/2400);
+       gaps.push(now-prev);prev=now;
+       scrollTo({top:track*(1-Math.abs(progress-1)),behavior:'instant'});
+       if(progress<2)requestAnimationFrame(tick);else done();
+      }));
+      CanvasRenderingContext2D.prototype.clearRect=original;
+      if(renderer==='webgl')Object.defineProperty(earth,'otFrame',{configurable:true,writable:true,value:frame});
+      return {renderer,paints,seconds:(prev-start)/1000,p95gap:gaps.sort((a,b)=>a-b)[Math.floor(.95*gaps.length)]};
+     },track);
+    }
+    const row={label,width,height,track,scene,...dims,motion};
+    measurements.push(row);console.log('OT21_COMPARE',JSON.stringify(row));
+    if(version==='v23'&&(dims.overflow>2||dims.cta>height||scene.some(s=>!s.visible)||Math.abs(track-height*(variant?2.3:width<=900?2.5:2.8))>1))throw Error('V2.1 viewport contract '+JSON.stringify(row));
+   }
+   await c.close();
+  }
+ }
+ await writeFile(resolve(output,'ot21.json'),JSON.stringify(measurements,null,2));
+}
 report.passed=report.runs.every(r=>r.journeyCLS<.10&&r.errors.length===0);await writeFile(output+'/performance-'+requestedRenderer+'.json',JSON.stringify(report,null,2));if(!report.passed)throw Error('CLS threshold or runtime errors failed');
 }finally{await browser.close();servers.forEach(s=>s.close());for(const directory of temporary)execFileSync('git',['worktree','remove','--force',directory],{cwd:root});}

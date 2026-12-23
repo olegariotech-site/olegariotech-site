@@ -60,6 +60,7 @@ export const catalog={
         "width": 768,
         "height": 533
       },
+      "featuredSummary": "Marca, catálogo de sabores e pedidos pelo WhatsApp.",
       "segment": "Alimentação · açaí"
     },
     "kl": {
@@ -212,6 +213,7 @@ export const catalog={
         "width": 768,
         "height": 533
       },
+      "featuredSummary": "Identidade visual e apresentação das áreas de atuação com contato direto.",
       "segment": "Advocacia"
     },
     "navalha": {
@@ -555,6 +557,7 @@ export const catalog={
         "width": 768,
         "height": 533
       },
+      "featuredSummary": "Apresentação interativa da frota e cotação inteligente pelo WhatsApp.",
       "segment": "Transporte e logística"
     },
     "bello-lar": {
@@ -609,6 +612,7 @@ export const catalog={
         "width": 768,
         "height": 533
       },
+      "featuredSummary": "Experiência cinematográfica, ambientes interativos e orçamento personalizado.",
       "segment": "Móveis sob medida"
     }
   },

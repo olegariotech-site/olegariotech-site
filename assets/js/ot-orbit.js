@@ -23,7 +23,7 @@
   sky.className = 'orbit-sky';
   const height = () => track.offsetHeight;
   let active = false, blend = 1, links = 0, lastPose = "";
-  const windows = [[-.2,-.1,.13,.215],[.165,.25,.37,.46],[.405,.49,.605,.685],[.635,.71,.805,.895]];
+  const windows = [[-.2,-.1,.12,.20],[.15,.23,.32,.40],[.35,.43,.635,.715],[.665,.745,.82,.90]];
   function show() {
     if (limited()) return;
     track.hidden = false;
@@ -146,7 +146,7 @@
       const [a,b,c,d] = windows[i], fadeIn = ease(a,b,p), fadeOut = ease(c,d,p);
       line.style.opacity = String(fadeIn*(1-fadeOut));
       line.style.setProperty('--lift',(1-fadeIn-fadeOut)*17+'px');
-      line.setAttribute('aria-hidden',String(p<[0,.19,.43,.66][i] || p>=[.19,.43,.66,.9][i]));
+      line.setAttribute('aria-hidden',String(p<[0,.175,.375,.69][i] || p>=[.175,.375,.69,.9][i]));
     });
     const x = w*(portrait ? .5 : mix(.5,.725,shift));
     const y = available*(portrait ? mix(.411,.367,shift) : mix(.427,.49,shift)) +
