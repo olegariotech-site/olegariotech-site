@@ -17,11 +17,11 @@
     section.id='prova';section.className='ot-proof-strip';section.setAttribute('aria-label','Projetos reais da Olegario Tech');
     var keys=window.OTCatalog.order.filter(function(key){return projects[key].type==='client';});
     var cases=keys.map(function(key){
-      var raw=projects[key],p={};Object.keys(raw).forEach(function(field){p[field]=typeof raw[field]==='string'?String(raw[field]).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}):raw[field];});
+      var project=projects[key],thumb=project.media.thumbnail,raw=Object.assign({},project,{thumbnail:thumb.src,width:thumb.width,height:thumb.height}),p={};Object.keys(raw).forEach(function(field){p[field]=typeof raw[field]==='string'?String(raw[field]).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}):raw[field];});
       var rating=p.testimonial?'<span class="ot-proof-case__rating" aria-label="Avaliação de cinco estrelas no Google">★★★★★</span>':'';
-      return '<a href="#projetos" data-proof-case="'+p.title+'" data-project="'+key+'" aria-label="Conhecer o case '+p.title+'"><div class="ot-proof-case__media"><img src="'+p.thumbnail+'" alt="" width="'+p.width+'" height="'+p.height+'" loading="lazy" decoding="async"></div><div class="ot-proof-case__copy"><span class="ot-proof-case__status">Projeto real '+rating+'</span><b>'+p.title+'</b><span class="ot-proof-case__segment">'+p.segment+'</span><span class="ot-proof-case__link" aria-hidden="true">Conhecer case ↗</span></div></a>';
+      return '<a href="#projetos" data-proof-case="'+p.title+'" data-project="'+key+'" aria-label="Conhecer o case '+p.title+'"><div class="ot-proof-case__media"><img src="'+p.thumbnail+'" alt="" width="'+p.width+'" height="'+p.height+'" loading="lazy" decoding="async"></div><div class="ot-proof-case__copy"><span class="ot-proof-case__status">Projeto real '+rating+'</span><b>'+p.title+'</b><span class="ot-proof-case__segment">'+p.segment+'</span><span class="ot-proof-case__link" aria-hidden="true">Ver projeto ↗</span></div></a>';
     }).join('');
-    section.innerHTML='<div class="inner ot-proof-strip__inner"><div class="ot-proof-strip__lead"><span>Projetos reais em operação</span><strong>Antes de prometer, mostramos o que já colocamos no ar.</strong></div><div class="ot-proof-strip__cases">'+cases+'</div></div>';
+    section.innerHTML='<div class="inner ot-proof-strip__inner"><div class="ot-proof-strip__lead"><span>Projetos reais em operação</span></div><div class="ot-proof-strip__cases">'+cases+'</div></div>';
     (document.getElementById('projetos') || hero).insertAdjacentElement('afterend',section);
   }
 

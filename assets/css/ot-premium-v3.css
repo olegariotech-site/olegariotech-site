@@ -151,3 +151,22 @@ html.has-immersive-universe #metodo .method-grid{grid-template-columns:repeat(4,
  #solucoes .choice-heading{margin-bottom:18px}
 }
 @media(max-width:350px){#ecossistema .ot-method-deliveries__grid,html.has-immersive-universe #metodo .method-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ .ot-sectors{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:10px}
+ .ot-sectors article{flex:0 0 calc(100% - 34px);scroll-snap-align:start}
+ #sobre .about-grid{gap:18px;padding:18px}
+ #sobre .about-photo{display:grid;grid-template-columns:30% 1fr;align-items:center;width:100%}
+ #sobre .about-photo figcaption{padding:10px}
+ #sobre .about-photo figcaption strong{font-size:1.05rem}
+ #faq .faq-grid{gap:12px}
+ #faq .faq-list{gap:7px}
+ #faq .faq-item summary{padding:13px 38px 13px 14px;min-height:48px}
+ #faq .faq-intro h2{margin:0;font-size:1.75rem}
+ body[data-page="home"] #prova .ot-proof-strip__cases>a{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;flex:0 0 90%;padding:6px}
+ #prova .ot-proof-case__copy{padding:6px}
+ #projetos .case-screen--mobile{max-width:246px}
+ #solucoes .solution-layout{gap:14px}
+ #solucoes .solution-stage{padding-block:16px 0}
+ #solucoes .solution-service-links{margin:10px 0;gap:8px}
+ #solucoes .solution-stage:not([data-route=digital]) .solution-media{max-width:270px;margin-inline:auto}
+}
