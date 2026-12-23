@@ -73,3 +73,6 @@
   #projetos .featured-projects{gap:12px}
   #projetos .featured-project__body{padding:16px;overflow-wrap:anywhere}
 }
+
+/* Os painéis se deslocam 12px na entrada. A referência da rolagem deve ficar estável. */
+#metodo .method-grid, #sobre .about-grid, .delivery-section .delivery-panel{overflow-anchor:none}
