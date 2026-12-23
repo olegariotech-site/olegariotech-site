@@ -13,7 +13,6 @@
   const limited = () => motion.matches || !!navigator.connection?.saveData ||
     (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 4) <= 2;
   const tools = track.querySelector('.orbit-tools');
-  const key = 'ot-orbit-v01';
   const clamp = n => Math.min(1, Math.max(0,n));
   function ease(a,b,n) {
     const k = clamp((n-a)/(b-a));
@@ -47,7 +46,7 @@
     links = 0;
     blend = 1;
     lastPose = "";
-    try { sessionStorage.setItem(key,'1'); } catch {}
+    document.documentElement.classList.remove('orbit-boot');
   }
   function focusHome() {
     home.tabIndex = -1;
@@ -84,9 +83,14 @@
   motion.addEventListener('change',availability);
   navigator.connection?.addEventListener('change',availability);
   replay.hidden = limited();
-  let seen = false;
-  try { seen = sessionStorage.getItem(key) === '1'; } catch {}
-  if (!seen && !location.hash && !scrollY && !limited()) show();
+  if (!location.hash && !limited() && !track.dataset.orbitSkipped) {
+    show();
+    if (active && scrollY) window.scrollTo({top:0,behavior:'instant'});
+  } else if (document.documentElement.classList.contains('orbit-boot')) {
+    document.documentElement.classList.remove('orbit-boot');
+    document.body.classList.remove('orbit-live');
+    track.hidden = true;
+  }
 
   // Leave the original consent dialog in control of its own layout.
   // Only the cinematic composition yields space to the initial notice.
@@ -160,6 +164,7 @@
     next.opacity='1';
     next.animate=String(!document.hidden);
     previous = {...next};
+    document.documentElement.classList.remove('orbit-boot');
   }
 
   // If the timeline itself failed to load, never strand content behind a fixed stage.

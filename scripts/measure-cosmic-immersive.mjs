@@ -25,12 +25,18 @@ for(const version of ['v22','v23']){
 const args=['--no-zygote',...(requestedRenderer==='canvas2d'?['--disable-webgl']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])];
 const browser=await chromium.launch({executablePath:process.env.OT_CHROME_EXECUTABLE||undefined,args});
 const fonts=new Map();
-const report={refs,samples,requestedRenderer,conditions:'Complete homes; five interleaved cold browser contexts per version, viewport and motion preference; same browser/HTTP transport; denied consent; no CPU/network throttling or concurrent suite. Shared genuine font transport cache outside browser; first sample includes its warm-up, browser resource cache remains cold. Software WebGL is identified separately from Canvas2D. Timing is lab evidence, not field INP or a physical-device certification.',runs:[]};
+const report={refs,samples,requestedRenderer,canvas2dProtocol:'Disable WebGL and transfer for both versions; actual renderer assertion retained.',conditions:'Complete homes; five interleaved cold browser contexts per version, viewport and motion preference; same browser/HTTP transport; denied consent; no CPU/network throttling or concurrent suite. Shared genuine font transport cache outside browser; first sample includes its warm-up, browser resource cache remains cold. Software WebGL is identified separately from Canvas2D. Timing is lab evidence, not field INP or a physical-device certification.',runs:[]};
 try{
 for(const [width,height] of [[1440,900],[390,844]])for(const reduced of [false,true])for(let sample=0;sample<samples;sample++)for(const [version,port] of versions){
  const c=await browser.newContext({viewport:{width,height},reducedMotion:reduced?'reduce':'no-preference'});
  if(process.env.OT_QA_PROXY_FONTS==='1')await c.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,async route=>{const u=route.request().url();if(!fonts.has(u))fonts.set(u,(async()=>{const r=await fetch(u,{headers:{'User-Agent':route.request().headers()['user-agent']},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Font transport '+r.status);return{body:Buffer.from(await r.arrayBuffer()),contentType:r.headers.get('content-type')}})());await route.fulfill({...await fonts.get(u),headers:{'access-control-allow-origin':'*','timing-allow-origin':'*'}})});
- await c.addInitScript(()=>{
+ await c.addInitScript(forceCanvas=>{
+  if(forceCanvas){
+   // Prevent the Worker transfer from bypassing the WebGL restriction.
+   Object.defineProperty(HTMLCanvasElement.prototype,'transferControlToOffscreen',{configurable:true,value:undefined});
+   const get=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl'||t==='webgl2'||t==='experimental-webgl'?null:get.call(this,t,...a)};
+  }
  localStorage.setItem('ot_consent_preferences_v2',JSON.stringify({analytics:'denied',marketing:'denied'}));
  window.__continuumPerf={lcp:0,lcpNode:'',cls:0,shifts:[],draws:[],longTasks:[],event:0};let start=0,last=0,total=0;
  const label=node=>node?node.tagName+(node.id?'#'+node.id:'')+(typeof node.className==='string'?'.'+node.className.trim().replaceAll(' ','.'):''):null;
@@ -41,7 +47,7 @@ for(const [width,height] of [[1440,900],[390,844]])for(const reduced of [false,t
  if(type==='longtask')p.longTasks.push({time:e.startTime,duration:e.duration});if(type==='event'&&e.interactionId)p.event=Math.max(p.event,e.duration);
  }}).observe({type,buffered:true,durationThreshold:16});
  const clear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.matches('.cosmic-scene')&&a[0]===0&&a[1]===0){const at=performance.now();queueMicrotask(()=>window.__continuumPerf.draws.push(performance.now()-at))}return clear.apply(this,a)};
- });
+ },requestedRenderer==='canvas2d');
  const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+port+'/');await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(5000);
  const initial=await page.evaluate(()=>({...window.__continuumPerf,renderer:matchMedia('(prefers-reduced-motion:reduce)').matches?'static':document.querySelector('#earthJourney').dataset.renderer,bytes:performance.getEntriesByType('resource').reduce((n,e)=>n+e.encodedBodySize,0)+performance.getEntriesByType('navigation')[0].encodedBodySize,fontsReady:document.fonts.check('800 48px Inter')}));
  if(requestedRenderer==='webgl'&&!reduced&&initial.renderer!=='webgl')throw Error('WebGL requested but actual renderer '+initial.renderer);

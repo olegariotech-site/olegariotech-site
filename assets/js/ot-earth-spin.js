@@ -233,19 +233,27 @@
     }
     g.putImageData(out,0,0);if(fallbackFrames.size>=6)fallbackFrames.delete(fallbackFrames.keys().next().value);fallbackFrames.set(key,c);return c;
   }
+  // A failed fallback load is retryable on focus/visibility without allocating WebGL again.
+  function retryFallback() {
+    requested=false;
+    earth.dataset.renderer='static';
+    earth.dataset.fallbackState='retry';
+  }
   function fallback() {
+    requested=true;
+    earth.dataset.fallbackState='loading';
     stopWorker();
     const replacement = document.createElement('canvas');
     replacement.className = canvas.className; replacement.setAttribute('aria-hidden','true');
     canvas.replaceWith(replacement); canvas = replacement;
     ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) { retryFallback(); return; }
     const map = new Image();
     map.onload = () => {
       if (disposed) return;
       try{const c=document.createElement('canvas');c.width=mobileHost()?1024:256;c.height=c.width/2;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(map,0,0,c.width,c.height);fallbackSurface=g.getImageData(0,0,c.width,c.height);}catch{fallbackSurface=null;}
       // A static photograph cannot substitute for failed mobile surface sampling.
-      if (mobileHost() && !fallbackSurface) { requested=false; earth.dataset.renderer='static'; return; }
+      if (mobileHost() && !fallbackSurface) { retryFallback(); return; }
       try { fallbackPoints = sample(map,192,96,2); } catch { fallbackPoints = []; }
       // A deterministic surface still works if texture sampling is unavailable.
       if (!fallbackPoints.length) for(let i=0;i<1200;i++) {
@@ -253,11 +261,23 @@
         fallbackPoints.push([Math.sin(lat)*Math.cos(lon),Math.cos(lat),Math.sin(lat)*Math.sin(lon),lon]);
       }
       const image = new Image();
-      image.onload = () => { if(disposed)return; fallbackPhoto = image; mode='canvas2d'; earth.dataset.renderer=mode; earth.classList.add('is-rendering'); resize(); sync(); };
-      image.onerror = () => { if(disposed)return; mode='canvas2d'; earth.dataset.renderer=mode; earth.classList.add('is-rendering'); resize(); sync(); };
+      function fallbackReady() {
+        if(disposed)return;
+        mode='canvas2d';
+        earth.dataset.renderer=mode;
+        earth.dataset.fallbackState='ready';
+        earth.classList.add('is-rendering');
+        resize(); sync();
+      }
+      image.onload = () => { if(disposed)return; fallbackPhoto=image; fallbackReady(); };
+      image.onerror = () => {
+        if(disposed)return;
+        if(!fallbackSurface){retryFallback();return;}
+        fallbackReady();
+      };
       image.src='/assets/img/orbit/ot-earth-atmosphere-static-v2.webp';
     };
-    map.onerror = () => { requested=false; earth.dataset.renderer='static'; /* CSS photo remains available; visibility/focus may retry. */ };
+    map.onerror = retryFallback; // Retain the CSS photograph; visibility/focus may retry.
     map.src=textureURL;
   }
   const asset=path=>new URL(path,document.baseURI).href;
@@ -288,6 +308,7 @@
   }
   async function start(){
     if(blocking()){requested=false;return;}
+    if(recovering){fallback();return;}
     configure(ceiling);
     const options={type:'init',vendor:asset('/assets/js/vendor/three-r128.min.js'),
       base:asset(textureURL),night:asset('/assets/img/orbit/nasa-city-lights-2048.webp'),quality:tier};
@@ -340,9 +361,12 @@
   reduced.addEventListener('change',()=>{load();sync();});
   compact.addEventListener('change',resume);
   navigator.connection?.addEventListener('change',()=>{load();sync();});
-  addEventListener('pagehide',event=>{
-    suspended=true; stop();
-    if(!event.persisted){disposed=true;stopWorker();fallbackFrames.clear();}
+  // Retained mobile hosts may emit pagehide/pageshow with persisted=false.
+  // Pause submissions in both cases; a real document unload releases its
+  // dedicated worker and canvas with the document. Never permanently disable
+  // a live document solely because the BFCache flag is false.
+  addEventListener('pagehide',()=>{
+    suspended=true; stop(); latest=null;
   });
   addEventListener('pageshow',()=>{suspended=false;resume();});
   load();

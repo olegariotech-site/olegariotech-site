@@ -35,6 +35,12 @@ async function pixels(page){return page.locator('.cosmic-scene').evaluate(canvas
   for(let i=3;i<bytes.length;i+=4){const a=bytes[i];if(a)painted++;alpha+=a;hash=Math.imul(hash^a,16777619);}
   return {painted,alpha,hash:hash>>>0,width:canvas.width,height:canvas.height};
 });}
+async function enterInstitutional(page){
+ if(await page.evaluate(()=>document.body.classList.contains('orbit-live'))){
+  await page.locator('#otOrbit .orbit-enter').click();
+  await page.waitForFunction(()=>!document.body.classList.contains('orbit-live'));
+ }
+}
 async function checkPage(page){
   assert.match(await page.title(),/Olegario Tech/);assert.equal(await page.locator('.ot-atmosphere').count(),1);assert.equal(await page.locator('.cosmic-scene').count(),1);
   assert.equal(await page.locator('.ot-atmosphere').getAttribute('aria-hidden'),'true');
@@ -48,20 +54,20 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium').split(',')){
     for(const [width,height] of [[1366,768],[1440,900],[1920,1080],[768,1024],[360,800],[390,844],[430,932]]){
       const context=await browser.newContext({viewport:{width,height},reducedMotion:'no-preference'});await configure(context);const page=await context.newPage(),errors=[],consoleErrors=[],notFound=[];
       page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text())});page.on('response',r=>{if(r.status()===404)notFound.push(r.url())});
-      await page.goto(url);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(350);await checkPage(page);
+      await page.goto(url);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(350);await enterInstitutional(page);await checkPage(page);
       const samples=[];
       if(width===1440){
         await page.waitForFunction(()=>['webgl','canvas2d'].includes(document.getElementById('earthJourney').dataset.renderer));
         const renderer=await page.locator('#earthJourney').getAttribute('data-renderer');
         let rotation=null;
         if(renderer==='webgl'){
-          await page.evaluate(()=>{window.__globePoses=[];const original=THREE.Mesh.prototype.onBeforeRender;THREE.Mesh.prototype.onBeforeRender=function(...args){if(this.material?.map)window.__globePoses.push(this.rotation.y);return original.apply(this,args)}});
+          await page.evaluate(()=>{const e=document.querySelector('#earthJourney');let value=e.otFrame;window.__globePoses=[];Object.defineProperty(e,'otFrame',{configurable:true,get:()=>value,set:next=>{value=next;if(next&&Number.isFinite(next.angle))window.__globePoses.push(next.angle)}});});
           await page.waitForFunction(()=>{const p=window.__globePoses;return new Set(p.map(v=>v.toFixed(5))).size>=3&&p.at(-1)>p[0]},{},{timeout:10000});const poses=await page.evaluate(()=>window.__globePoses);
           assert.ok(new Set(poses.map(v=>v.toFixed(5))).size>=2&&poses.at(-1)>poses[0],'Original WebGL globe really rotates');rotation={poses:poses.length,deltaRadians:poses.at(-1)-poses[0]};
         }
         const phases=[];
         for(const [name,progress] of [['particles',.29],['waves',.69]]){
-          await page.evaluate(progress=>{const h=document.getElementById('inicio').getBoundingClientRect().height;scrollTo({top:h*.9*progress,behavior:'instant'})},progress);await page.waitForTimeout(350);
+          await page.evaluate(progress=>{const h=document.getElementById('inicio').getBoundingClientRect().height;scrollTo({top:(document.querySelector('#otOrbit')?.offsetHeight||0)+h*.9*progress,behavior:'instant'})},progress);await page.waitForTimeout(350);
           const state=await page.locator('#earthJourney').evaluate(el=>({pulse:Number(el.dataset.pulse),morph:Number(el.dataset.morph),opacity:Number(el.dataset.opacity)}));
           if(name==='particles')assert.ok(state.pulse>.6&&state.morph<.25);else assert.ok(state.morph>.55&&state.opacity>.1);
           phases.push({name,...state});await page.screenshot({path:`${output}/${engine}-1440x900-${name}.png`});
@@ -75,7 +81,7 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium').split(',')){
         (report.timeline||=[]).push({engine,renderer,rotation,phases});
       }
       for(const [label,selector] of [['hero','#inicio'],['projects','#projetos'],['solutions','#solucoes'],['method','#metodo'],['closing','.footer']]){
-        await page.locator(selector).scrollIntoViewIfNeeded();if(label==='hero')await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        await page.locator(selector).scrollIntoViewIfNeeded();if(label==='hero')await page.evaluate(()=>scrollTo({top:document.querySelector('#otOrbit')?.offsetHeight||0,behavior:'instant'}));
         await page.waitForTimeout(450);await checkPage(page);const a=await pixels(page);assert.ok(a.painted>0,`${label} has real atmosphere pixels`);
         if(label==='method'){
           assert.equal(Number(await page.locator('#earthJourney').getAttribute('data-opacity')),0,'Globe is already out of view');
@@ -114,7 +120,9 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium').split(',')){
       }
       report.preferences.push({engine,mode,stable:true,loopStopped:true});await context.close();
     }
-    const context=await browser.newContext({viewport:{width:1440,height:900}});await configure(context);const page=await context.newPage();await page.goto(url);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(600);
+    const context=await browser.newContext({viewport:{width:1440,height:900}});await configure(context);const page=await context.newPage();await page.goto(url);await page.evaluate(()=>document.fonts.ready);
+    await enterInstitutional(page); // Orbit intentionally covers the institutional sky until the visitor enters.
+    await page.waitForTimeout(600);
     await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});
     await page.waitForTimeout(250);const stopped=await page.evaluate(()=>window.__dustDraws.length);await page.waitForTimeout(350);assert.equal(await page.evaluate(()=>window.__dustDraws.length),stopped,'Hidden page pauses atmosphere');
     await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});await page.waitForTimeout(350);assert.ok(await page.evaluate(()=>window.__dustDraws.length)>stopped,'Visible page resumes atmosphere');

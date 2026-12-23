@@ -59,3 +59,12 @@ body:not(.orbit-live) .orbit-stage{display:none}
 /* Existing home anchors must not stop just inside the scroll track. */
 @media(min-width:901px){body[data-page="home"] #otOrbit:not([hidden]) ~ .page #inicio{scroll-margin-top:calc(0px - var(--ot-header-height))}}
 @media(max-width:900px){body[data-page="home"] #otOrbit:not([hidden]) ~ .page #inicio{scroll-margin-top:calc(var(--top) + var(--ot-safe-top,0px) - var(--ot-header-height))}}
+
+/* The existing photographic globe bridges the first paint to the live scene. */
+html.orbit-boot #earthJourney{
+  --earth-left:50vw;--earth-top:42.7vh;--earth-size:26.5vh;
+  background:#010206 url('../img/orbit/ot-orbit-sky.webp') center/cover no-repeat;
+}
+@media(orientation:portrait){
+  html.orbit-boot #earthJourney{--earth-top:41.1vh;--earth-size:min(46vw,28.2vh)}
+}
