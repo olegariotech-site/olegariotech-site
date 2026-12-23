@@ -14,19 +14,19 @@
 
   const scoreMap={
     estrutura:{
-      'Só Instagram e WhatsApp':{presenca:2,site:1},
-      'Tenho site, mas está antigo':{presenca:3,site:2},
-      'Tenho site profissional atualizado':{presenca:4,site:4},
-      'Tenho site + páginas para campanhas':{presenca:5,site:5}
+      'Ainda não tenho site':{presenca:2,site:1},
+      'O site está antigo ou difícil de usar':{presenca:3,site:2},
+      'O site está atualizado e reflete a marca':{presenca:4,site:4},
+      'Site atualizado com páginas por oferta':{presenca:5,site:5}
     },
     google:{
       'Quase não apareço':{google:1},
       'Tenho perfil, mas pouco movimento':{google:2},
       'Apareço e recebo avaliações':{google:4},
-      'Tenho perfil + SEO e Search Console':{google:5}
+      'Acompanho buscas locais e avaliações':{google:5}
     },
     whatsapp:{
-      'Uso número comum sem estrutura':{whatsapp:1},
+      'O cliente precisa procurar meu número':{whatsapp:1},
       'Tenho WhatsApp Business básico':{whatsapp:2},
       'Uso mensagens, catálogo ou etiquetas':{whatsapp:4},
       'Está integrado ao site e às campanhas':{whatsapp:5}
@@ -35,16 +35,16 @@
       'Não acompanho dados':{dados:1},
       'Olho só curtidas e seguidores':{dados:2},
       'Vejo Analytics ou relatórios às vezes':{dados:4},
-      'Uso Analytics, Search Console e eventos':{dados:5}
+      'Meço contatos e campanhas por origem':{dados:5}
     }
   };
 
   const routes={
     presenca:{title:'Fortalecer presença e confiança',text:'Sua prioridade inicial é fazer o negócio transmitir mais autoridade antes do primeiro contato.'},
-    site:{title:'Estruturar site e caminho de conversão',text:'Sua base própria precisa organizar oferta, prova e chamada para ação antes de escalar divulgação.'},
+    site:{title:'Estruturar site e caminho de conversão',text:'Comece com uma página que mostre o que você faz, um exemplo real e como pedir orçamento.'},
     google:{title:'Ganhar presença e descoberta no Google',text:'Há espaço para estruturar busca local, perfil, páginas e sinais que ajudam o cliente a encontrar sua empresa.'},
-    whatsapp:{title:'Organizar atendimento e conversão',text:'O WhatsApp pode trabalhar melhor com contexto, mensagens, origem do lead e chamadas para ação mais claras.'},
-    dados:{title:'Implantar mensuração e aprendizado',text:'Sem dados, o digital vira achismo. O próximo passo é medir visitas, cliques, busca e geração de contatos.'},
+    whatsapp:{title:'Organizar atendimento e conversão',text:'Facilite o primeiro contato. Um botão junto de cada serviço pode iniciar a conversa com o assunto já preenchido.'},
+    dados:{title:'Implantar mensuração e aprendizado',text:'Anote de onde vêm os pedidos de orçamento e compare os canais antes de investir mais.'},
     ecossistema:{title:'Integrar canais e evoluir o ecossistema',text:'Sua base já tem bons sinais. O próximo ganho está em conectar presença, atendimento, busca e mensuração.'}
   };
 
@@ -124,6 +124,8 @@
     document.querySelectorAll('.opt.selected').forEach(o=>o.classList.remove('selected'));
     const f=document.getElementById('nomeNegocio');if(f)f.value='';
     document.getElementById('actionPlan')?.replaceChildren();
+    document.querySelectorAll('.ot-gaps input').forEach(input=>input.checked=false);
+    document.getElementById('waLink')?.removeAttribute('href');
     renderSignals();
     updateLiveState();
     show(0);
@@ -153,8 +155,19 @@
     whatsapp:['Configure uma mensagem de boas-vindas e um caminho simples de atendimento no WhatsApp Business.','Registre a origem dos contatos e acompanhe o tempo de resposta.'],
     dados:['Registre semanalmente contatos recebidos, propostas enviadas e vendas fechadas.','Compare os canais de captação e acompanhe quais realmente geram oportunidades.']
   };
+  // Optional business needs refine the plan without changing the five measured signals.
+  const guidance=new Map([
+    ['marca','Compare o site e os perfis da empresa. Padronize o logotipo, as cores e a frase que explica seu principal serviço.'],
+    ['redes','Atualize a descrição e o link de contato no Instagram e no Facebook. Se atende empresas, publique um projeto no LinkedIn com um link para o site.'],
+    ['busca','Inclua no site respostas sobre serviços e cidades atendidas. Confira o Maps e acompanhe as buscas no Search Console. Isso ajuda no SEO local e na leitura por IAs, sem garantir citações.'],
+    ['midia','Ligue cada campanha a uma página específica e compare os pedidos de orçamento por origem antes de ampliar o investimento.']
+  ]);
   function recommendedActions(){
-    return Object.keys(actionOptions).map((key,index)=>({key,index,score:scores[key]??0})).sort((a,b)=>a.score-b.score||a.index-b.index).slice(0,3).map(({key,score})=>actionOptions[key][score>=4?1:0]);
+    const extras=Array.from(document.querySelectorAll('.ot-gaps input:checked'),el=>guidance.get(el.value)).filter(Boolean);
+    const ranked=Object.keys(actionOptions).map((key,index)=>({key,index,score:scores[key]??0})).sort((a,b)=>a.score-b.score||a.index-b.index).slice(0,3).map(({key,score})=>actionOptions[key][score>=4?1:0]);
+    // Keep one action for the weakest signal. Group related needs when all are selected.
+    if(extras.length>2)extras.splice(0,extras.length-1,extras.slice(0,-1).join(' '));
+    return [ranked[0],...extras,...ranked.slice(1)].slice(0,3);
   }
   function finish(){
     if(current!==5||!['objetivo','estrutura','google','whatsapp','dados'].every(key=>answers[key]))return;

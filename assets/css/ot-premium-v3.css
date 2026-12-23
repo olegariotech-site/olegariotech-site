@@ -1,5 +1,5 @@
 /* OT V3: proof-led entry and human presence. Hero, atmosphere and navigation retain their owners. */
-#projetos .featured-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0 0 56px;align-items:stretch}
+#projetos .featured-projects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0 0 56px;align-items:stretch}
 #projetos .featured-project{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(174,181,202,.2);border-radius:22px;background:#090616}
 #projetos .featured-project__visual{display:block;overflow:hidden;aspect-ratio:768/533;background:#10101e;border-bottom:1px solid rgba(255,255,255,.09)}
 #projetos .featured-project__visual img{display:block;width:100%;height:auto;object-fit:contain}
@@ -51,3 +51,46 @@
  #sobre .about-photo figcaption{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){#projetos .featured-project__open{transition:none}}
+
+/* Escala relativa à coluna de texto, inclusive com a navegação lateral. */
+#inicio.hero h1{font-size:clamp(1.55rem,8.45cqi,3.35rem);line-height:1.07;letter-spacing:-.048em}
+#inicio.hero h1>span{white-space:normal;text-wrap:balance;max-width:100%}
+#inicio.hero h1>span:first-child{font-size:1.34em;letter-spacing:-.055em}
+#inicio.hero h1>span.gradient-text{line-height:1.08;max-width:100%;padding-block:.04em .12em}
+#inicio.hero .hero-sub{max-width:53ch}
+#metodo.section .method-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.delivery-panel .delivery-item span{font-size:.9rem}
+.delivery-panel .delivery-item b{font-size:1rem}
+@media(max-width:1100px){
+  #metodo.section .method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .delivery-section .delivery-panel{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  #metodo.section .method-grid,.delivery-panel .delivery-grid{grid-template-columns:minmax(0,1fr)}
+  #inicio.hero h1{font-size:clamp(1.45rem,8.6cqi,2.8rem)}
+}
+@media(min-width:1101px) and (max-width:1350px){
+  #projetos .featured-projects{gap:12px}
+  #projetos .featured-project__body{padding:16px;overflow-wrap:anywhere}
+}
+
+/* Os painéis se deslocam 12px na entrada. A referência da rolagem deve ficar estável. */
+#metodo .method-grid, #sobre .about-grid, .delivery-section .delivery-panel{overflow-anchor:none}
+
+
+/* OT V2.0.1 — delivery proof replaces the decorative method illustration. */
+#metodo .method-scene{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(20px,3vw,44px);align-items:stretch;margin-top:40px;overflow-anchor:none}
+html.has-immersive-universe #metodo .method-scene{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:stretch}
+#metodo .method-grid{min-width:0;margin-top:0}
+#metodo .ot-method-deliveries{min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(16px,2.2vw,30px);border:1px solid rgba(103,232,249,.24);border-radius:22px;background:radial-gradient(ellipse at 5% 0%,rgba(103,232,249,.09),transparent 62%),linear-gradient(145deg,#0c101e,#100b20);box-shadow:0 16px 44px rgba(0,0,0,.22);overflow-wrap:anywhere}
+#metodo .ot-method-deliveries__eyebrow{color:#92eefa;font:400 .72rem/1.4 'Share Tech Mono',monospace;letter-spacing:.12em}
+#metodo .ot-method-deliveries h3{margin:0;color:#f5f7ff;font:600 clamp(1.35rem,2.1vw,1.85rem)/1.15 'Space Grotesk',sans-serif;letter-spacing:-.035em;text-wrap:balance}
+#metodo .ot-method-deliveries>p{margin:0;color:#c6cce0;font:400 .86rem/1.55 Inter,sans-serif}
+#metodo .ot-method-deliveries__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0;padding:0;list-style:none}
+#metodo .ot-method-deliveries__item{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:rgba(6,11,22,.7)}
+#metodo .ot-method-deliveries__item svg{width:23px;height:23px;flex:none;color:#79e8f7}
+#metodo .ot-method-deliveries__item strong{color:#f1f4ff;font:600 .86rem/1.35 Inter,sans-serif}
+#metodo .ot-method-deliveries__item span{color:#c1c9de;font:400 .75rem/1.45 Inter,sans-serif}
+#metodo .ot-method-deliveries>p.ot-method-deliveries__foot{color:#aeb8d2;font-size:.75rem;border-top:1px solid rgba(174,181,202,.18);padding-top:12px}
+@media(max-width:900px){#metodo .method-scene,html.has-immersive-universe #metodo .method-scene{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:24px}}
+@media(max-width:380px){#metodo .ot-method-deliveries__item{padding:9px}#metodo .ot-method-deliveries__grid{gap:7px}#metodo .ot-method-deliveries__item span{font-size:.72rem}}

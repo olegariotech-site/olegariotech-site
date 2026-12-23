@@ -5,7 +5,7 @@
   },
   {
     "question": "A OT faz apenas sites?",
-    "answer": "A criação de sites é nosso serviço principal. Também oferecemos landing pages, SEO local, estruturação do Google e WhatsApp e consultoria de crescimento digital conforme a necessidade."
+    "answer": "Criar e modernizar sites é nossa especialidade. Também cuidamos da identidade visual, do Google e Maps, das redes sociais, dos anúncios e do atendimento via WhatsApp Business, conforme o projeto."
   },
   {
     "question": "Quanto tempo leva para colocar um projeto no ar?",
@@ -26,5 +26,9 @@
   {
     "question": "O site já vem otimizado para aparecer no Google?",
     "answer": "Nossos projetos são desenvolvidos com fundamentos de SEO técnico, estrutura responsiva e conteúdo organizado para facilitar a descoberta pelos mecanismos de busca. Integrações com Google Search Console e Analytics são realizadas conforme o escopo contratado. O posicionamento orgânico depende de diversos fatores e evolui ao longo do tempo."
+  },
+  {
+    "question": "Minha empresa vai aparecer nas respostas de inteligência artificial?",
+    "answer": "A OT organiza serviços, localização e perguntas frequentes para facilitar a leitura por buscadores e assistentes como ChatGPT, Gemini, Claude e Perplexity. Cada plataforma escolhe suas fontes. Não há garantia de citação ou posição."
   }
 ]

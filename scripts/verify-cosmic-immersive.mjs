@@ -99,8 +99,21 @@ try{for(const engine of (process.env.OT_QA_ENGINES||'chromium,webkit').split(','
       await p.screenshot({path:out+'/'+prefix+'-v26-failed-'+selector.slice(1)+'.png'});throw error;
     });
     assert.ok(Number((await state(p)).constellation)>.6,'Mobile constellation forms in '+selector);
-    if(selector==='#metodo')assert.ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#earthJourney')).maskImage!=='none'),'Mobile continuation protects reading with its own mask');
     await p.screenshot({path:out+'/'+prefix+'-v26-'+selector.slice(1)+'.png'});
+    if(selector==='#metodo'){
+      // Constellation is anchored to the section centre, but continuum is
+      // intentionally anchored to the chapter end (see ot-cosmic-scene.js).
+      // A longer commercial panel must not move the actual orbit window.
+      const endY=await p.evaluate(()=>{const r=document.querySelector('#metodo').getBoundingClientRect();return scrollY+r.bottom-innerHeight*.55});
+      await go(p,endY);
+      await p.waitForFunction(()=>{const e=document.querySelector('#earthJourney'),layer=document.querySelector('.ot-atmosphere');return !!layer.dataset.earth&&e.classList.contains('is-continuum')},{},{timeout:5000});
+      const readingProof=await p.evaluate(()=>{const e=document.querySelector('#earthJourney'),r=document.querySelector('#metodo').getBoundingClientRect(),layer=document.querySelector('.ot-atmosphere');const mask=getComputedStyle(e).maskImage;return{mask,pose:JSON.parse(layer.dataset.earth),scrollY,sectionHeight:r.height,viewportHeight:innerHeight,chapterDistance:Math.abs(r.bottom-innerHeight*.55),visibleReadZone:[...document.querySelectorAll('#metodo .method-card,#metodo .ot-method-deliveries')].some(el=>{const q=el.getBoundingClientRect();return q.bottom>0&&q.top<innerHeight})}});
+      assert.ok(readingProof.chapterDistance<readingProof.viewportHeight*.15,'Sample actual chapter-end orbit window');
+      assert.ok(readingProof.pose.opacity>.005&&readingProof.visibleReadZone,'Visible continuation and reading content must coexist');
+      assert.ok(readingProof.mask&&readingProof.mask!=='none','Mobile continuation protects reading with its own mask');
+      report.interactions.push({engine,width,height,feature:'method-chapter-end-reading-mask',sectionHeight:readingProof.sectionHeight,chapterDistance:readingProof.chapterDistance,opacity:readingProof.pose.opacity,mask:true});
+      await p.screenshot({path:out+'/'+prefix+'-v26-method-reading-mask.png'});
+    }
    }
    const reactions=()=>p.evaluate(()=>Number(document.querySelector('.ot-atmosphere').dataset.touchReactions)||0);
    await p.touchscreen.tap(width*.3,140);assert.ok(await reactions()>0,'Native touch triggers a short atmospheric reaction');

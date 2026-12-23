@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "initialProject": "faisca",
+  "initialProject": "bello-lar",
   "projects": {
     "acai": {
       "label": "Projeto entregue · Marca + ecossistema digital",
@@ -541,6 +541,59 @@
       "featuredRank": 0,
       "featuredImage": {
         "src": "/assets/img/projetos/faisca/destaque-v1.webp",
+        "width": 768,
+        "height": 533
+      }
+    },
+    "bello-lar": {
+      "label": "Site publicado · Móveis sob medida",
+      "title": "Bello Lar Sob Medida",
+      "text": "Uma vitrine Black & Gold para a marcenaria de Valinhos. A abertura acompanha a montagem de um painel e as galerias mostram fotografias dos ambientes realizados.",
+      "challenge": "Ajudar quem planeja um ambiente a explicar o que precisa antes da primeira conversa.",
+      "strategy": "O visitante explora os ambientes, escolhe referências no Smart Project e leva um resumo do projeto ao WhatsApp da equipe.",
+      "points": [
+        "Identidade Black & Gold",
+        "Abertura cinematográfica",
+        "Fotografias e galerias interativas",
+        "Smart Project",
+        "Orçamento pelo WhatsApp",
+        "Capa para compartilhamento nas redes sociais",
+        "SEO local e páginas comerciais"
+      ],
+      "cover": "bello-lar",
+      "link": "https://bellolarsobmedida.com.br/",
+      "cta": "Ver projeto",
+      "thumbnail": "/assets/img/projetos/bello-lar/miniatura-v1.webp",
+      "width": 256,
+      "height": 256,
+      "type": "client",
+      "category": "Móveis sob medida",
+      "enabled": true,
+      "rank": -2,
+      "media": {
+        "desktop": "/assets/img/projetos/bello-lar/desktop-v1.webp",
+        "mobile": "/assets/img/projetos/bello-lar/mobile-v1.webp",
+        "width": 1425,
+        "height": 990,
+        "mobileWidth": 375,
+        "mobileHeight": 812,
+        "brand": {
+          "desktop": "/assets/img/projetos/bello-lar/identidade-v1.webp",
+          "mobile": "/assets/img/projetos/bello-lar/identidade-v1.webp",
+          "width": 1200,
+          "height": 630,
+          "mobileWidth": 1200,
+          "mobileHeight": 630
+        },
+        "thumbnail": {
+          "src": "/assets/img/projetos/bello-lar/miniatura-v1.webp",
+          "width": 256,
+          "height": 256
+        }
+      },
+      "featuredRank": -10,
+      "featuredImage": {
+        "src": "/assets/img/projetos/bello-lar/destaque-v1.webp",
         "width": 768,
         "height": 533
       }

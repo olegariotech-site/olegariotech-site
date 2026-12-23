@@ -68,3 +68,22 @@ html.orbit-boot #earthJourney{
 @media(orientation:portrait){
   html.orbit-boot #earthJourney{--earth-top:41.1vh;--earth-size:min(46vw,28.2vh)}
 }
+
+/* Commercial copy only. Preserve the four scroll windows, globe poses and track. */
+.orbit-message p:first-child{left:8%;width:84%;font-size:clamp(25px,min(3.9vw,6vh),68px);top:67%}
+.orbit-message p:nth-child(2),.orbit-message p:nth-child(3){font-size:clamp(25px,min(3.6vw,6.4vh),70px)}
+.orbit-message .orbit-channels,.orbit-message .orbit-benefit{display:block;margin-top:.55em;color:#dce8ff;font:500 .40em/1.4 Inter,system-ui,sans-serif;letter-spacing:0;text-wrap:balance}
+.orbit-message .orbit-benefit{color:#8ce8ff;margin-top:.4em;font-size:.47em}
+@media(orientation:portrait){
+ .orbit-message p:first-child{left:7%;width:86%;top:65%;font-size:clamp(22px,min(7.1vw,3.8vh),42px)}
+ .orbit-message p:nth-child(2),.orbit-message p:nth-child(3){font-size:clamp(22px,min(7.1vw,3.8vh),42px);top:72%}
+ .orbit-message .orbit-channels,.orbit-message .orbit-benefit{font-size:.53em;line-height:1.35}
+}
+@media(orientation:landscape) and (max-height:549px){
+ .orbit-message p:first-child{font-size:min(4.5vw,6vh);top:67%}
+ .orbit-message p:nth-child(2),.orbit-message p:nth-child(3){font-size:min(3.5vw,5.8vh)}
+ .orbit-message .orbit-channels,.orbit-message .orbit-benefit{font-size:.48em}
+}
+/* Initial privacy notice can occupy up to 47% of the viewport. */
+.orbit-message p:first-child{font-size:min(clamp(25px,min(3.9vw,6vh),68px),calc((100vh - var(--notice,0px)) * .09))}
+@media(orientation:portrait){.orbit-message p:first-child{font-size:min(clamp(22px,min(7.1vw,3.8vh),42px),calc((100vh - var(--notice,0px)) * .072))}.orbit-message p:nth-child(2),.orbit-message p:nth-child(3){font-size:min(clamp(22px,min(7.1vw,3.8vh),42px),calc((100vh - var(--notice,0px)) * .065))}}
