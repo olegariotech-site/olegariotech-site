@@ -58,7 +58,8 @@
         "src": "/assets/img/projetos/featured-v3/acai.webp",
         "width": 768,
         "height": 533
-      }
+      },
+      "featuredSummary": "Marca, catálogo de sabores e pedidos pelo WhatsApp."
     },
     "kl": {
       "label": "Projeto real · Transporte e logística",
@@ -207,7 +208,8 @@
         "src": "/assets/img/projetos/featured-v3/advocacia.webp",
         "width": 768,
         "height": 533
-      }
+      },
+      "featuredSummary": "Identidade visual e apresentação das áreas de atuação com contato direto."
     },
     "navalha": {
       "label": "Projeto demonstrativo · Barbearia e salão",
@@ -543,7 +545,8 @@
         "src": "/assets/img/projetos/faisca/destaque-v1.webp",
         "width": 768,
         "height": 533
-      }
+      },
+      "featuredSummary": "Apresentação interativa da frota e cotação inteligente pelo WhatsApp."
     },
     "bello-lar": {
       "label": "Site publicado · Móveis sob medida",
@@ -596,7 +599,8 @@
         "src": "/assets/img/projetos/bello-lar/destaque-v1.webp",
         "width": 768,
         "height": 533
-      }
+      },
+      "featuredSummary": "Experiência cinematográfica, ambientes interativos e orçamento personalizado."
     }
   },
   "products": {

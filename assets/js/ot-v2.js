@@ -22,7 +22,7 @@
       return '<a href="#projetos" data-proof-case="'+p.title+'" data-project="'+key+'" aria-label="Conhecer o case '+p.title+'"><div class="ot-proof-case__media"><img src="'+p.thumbnail+'" alt="" width="'+p.width+'" height="'+p.height+'" loading="lazy" decoding="async"></div><div class="ot-proof-case__copy"><span class="ot-proof-case__status">Projeto real '+rating+'</span><b>'+p.title+'</b><span class="ot-proof-case__segment">'+p.segment+'</span><span class="ot-proof-case__link" aria-hidden="true">Conhecer case ↗</span></div></a>';
     }).join('');
     section.innerHTML='<div class="inner ot-proof-strip__inner"><div class="ot-proof-strip__lead"><span>Projetos reais em operação</span><strong>Antes de prometer, mostramos o que já colocamos no ar.</strong></div><div class="ot-proof-strip__cases">'+cases+'</div></div>';
-    (document.getElementById('solucoes') || hero).insertAdjacentElement('afterend',section);
+    (document.getElementById('projetos') || hero).insertAdjacentElement('afterend',section);
   }
 
   function tuneHero(){
@@ -41,7 +41,7 @@
   }
 
   function tuneProjects(){
-    var headerCta=document.querySelector('#projetos .projects-head .btn');if(headerCta)headerCta.textContent='Quero um projeto assim';
+    var headerCta=document.querySelector('#projetos .projects-head .btn');if(headerCta)headerCta.textContent='Solicitar orçamento';
   }
 
   // Institutional copy is owned by index.html. Do not overwrite the founder or local positioning.

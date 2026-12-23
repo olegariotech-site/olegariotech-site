@@ -87,3 +87,15 @@ html.orbit-boot #earthJourney{
 /* Initial privacy notice can occupy up to 47% of the viewport. */
 .orbit-message p:first-child{font-size:min(clamp(25px,min(3.9vw,6vh),68px),calc((100vh - var(--notice,0px)) * .09))}
 @media(orientation:portrait){.orbit-message p:first-child{font-size:min(clamp(22px,min(7.1vw,3.8vh),42px),calc((100vh - var(--notice,0px)) * .072))}.orbit-message p:nth-child(2),.orbit-message p:nth-child(3){font-size:min(clamp(22px,min(7.1vw,3.8vh),42px),calc((100vh - var(--notice,0px)) * .065))}}
+
+/* A distância é nativa e independente da taxa de atualização da Terra. */
+@media(max-width:900px){#otOrbit{height:250vh;height:250svh}}
+.orbit-brand{display:block;font:700 .46em/1.4 Inter,sans-serif;letter-spacing:.12em;color:#94efff;margin-bottom:.55em}
+.orbit-message p:nth-child(3){font-size:clamp(23px,min(3.2vw,5.8vh),58px)}
+@media(orientation:portrait){
+ .orbit-message p:nth-child(3){font-size:min(6.2vw,calc((100svh - var(--notice,0px)) * .053));top:74%}
+ .orbit-message p:last-child{font-size:min(7.3vw,calc((100svh - var(--notice,0px)) * .057));top:75%}
+ .orbit-message img{width:min(18vw,calc((100svh - var(--notice,0px)) * .11));margin-bottom:0;transform:scale(.75)}
+ .orbit-message .orbit-channels,.orbit-message .orbit-benefit{font-size:clamp(12px,.59em,21px)}
+}
+@media(orientation:landscape) and (max-height:549px){.orbit-message p:nth-child(3){font-size:min(3.4vw,5.4vh)}}
