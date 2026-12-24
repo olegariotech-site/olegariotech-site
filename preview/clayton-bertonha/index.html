@@ -1,0 +1,136 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#080d17"><link rel="icon" href="data:,"><title>OT | Private Showroom</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; frame-src 'self' about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:dark;--bg:#080d17;--panel:#101a2a;--ink:#f4f8ff;--muted:#a6b7cc;--accent:#65ccfa;--line:#2b4055}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}body{min-height:100dvh}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:4px}[hidden]{display:none!important}.gate{min-height:100dvh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 80% 0%,#18354e 0%,transparent 55%),radial-gradient(ellipse at 5% 100%,#142637 0%,transparent 40%),#080d17}.panel{width:min(100%,540px);border:1px solid var(--line);background:linear-gradient(145deg,#142133,#0b1320);padding:clamp(24px,6vw,48px);box-shadow:0 28px 90px #0007}.brand{display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid var(--line)}.lock{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);color:var(--accent)}.eyebrow{font-size:11px;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin:30px 0 12px}h1{font-size:clamp(29px,6vw,43px);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px}p{font-size:15px;color:var(--muted);line-height:1.6;margin:0 0 24px}label{font-size:13px;font-weight:600;display:block;margin:0 0 8px}.field{display:flex;border:1px solid var(--line);background:#080f1a}.field:focus-within{border-color:var(--accent)}input{background:transparent;color:var(--ink);border:0;width:100%;min-width:0;padding:14px;font-size:16px}.toggle{background:none;color:var(--muted);border:0;padding:0 13px;min-height:48px;font-size:12px}.submit{width:100%;background:var(--accent);border:0;color:#071019;min-height:54px;margin-top:16px;padding:12px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}.submit:disabled{opacity:.65;cursor:wait}.status{min-height:24px;margin:12px 0 0;font-size:13px;color:var(--muted)}.status.error{color:#ffb6ae}.foot{border-top:1px solid var(--line);padding-top:20px;margin-top:20px;color:var(--muted);font-size:12px;line-height:1.65}.foot strong{color:var(--ink)}.viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:#000} 
+.bar{display:flex;align-items:center;gap:16px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:#0c1623;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);flex:none}
+.bar a,.bar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;background:none;border:0;text-decoration:none;font:inherit;color:var(--ink);padding:0 6px;text-align:center}
+.bar a{font-size:11px;font-weight:650;letter-spacing:.045em;color:var(--accent);margin-left:auto}
+.bar a:hover,.bar button:hover{color:white;text-decoration:underline}
+.bar a:focus-visible,.bar button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.bar span{display:flex;align-items:center;gap:10px}
+.bar svg{flex:none}
+.bar span:before{content:"";width:6px;height:6px;background:#60d7cf;border-radius:50%;box-shadow:0 0 10px #60d7cf80}
+iframe{width:100%;flex:1;min-height:0;border:0;background:#000}.noscript{padding:16px;color:#ffb6ae}@media(prefers-reduced-motion:no-preference){.panel{animation:enter .4s ease-out both}@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+.gate{padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+.panel{min-width:0;width:min(100%,558px);border-radius:18px;padding:clamp(22px,5vw,42px);padding-top:clamp(18px,4vw,30px);padding-bottom:26px}
+.brand{padding-bottom:18px}
+.identity{display:flex;align-items:center;gap:14px;font-weight:700;font-size:15px;letter-spacing:.095em}
+.logo{width:49px;height:54px;position:relative;overflow:hidden;mix-blend-mode:screen}
+.logo img{position:absolute;width:260%;left:-80%;top:-61%}
+.lock,.field,.submit{border-radius:8px}
+.eyebrow{margin:24px 0 12px;font-size:10px;letter-spacing:.16em}
+h1{font-size:clamp(28px,5.7vw,40px);line-height:1.1;text-wrap:balance}
+h1 span{color:var(--accent)}
+.submit{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(110deg,#84ddff,#53c1fb)}
+.submit:hover{filter:brightness(1.08)}
+.status:empty{display:none}
+.foot{margin-top:24px;padding-top:16px;display:flex;align-items:center;gap:9px;justify-content:space-between}
+.foot strong{font-size:10px;letter-spacing:.12em}
+@media(max-width:620px){
+.bar{gap:4px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));justify-content:space-between}
+.bar span{display:none}
+.bar button,.bar a{min-height:40px;padding:0 3px;gap:5px}
+.bar a{font-size:10px;letter-spacing:0;margin:0}
+.bar button{font-size:11px;white-space:nowrap}
+.foot{font-size:11px}.foot strong{display:none}
+.identity{font-size:13px;gap:10px}
+.eyebrow{letter-spacing:.11em;font-size:9px}
+p{font-size:14px;margin-bottom:18px;line-height:1.5}
+}
+@media(max-width:374px){
+.bar a{max-width:155px;text-wrap:balance;line-height:1.2}
+.submit{font-size:11px;letter-spacing:.035em;padding-inline:4px}
+.panel{padding:16px}.identity{font-size:12px}.lock{width:34px;height:34px}
+}
+@media(max-height:700px){
+.panel{padding-block:14px}.brand{padding-bottom:10px}.eyebrow{margin-top:16px}
+.foot{margin-top:15px;padding-top:10px}
+}
+</style></head><body><main class="gate" id="gate"><section class="panel" aria-labelledby="title"><header class="brand"><div class="identity"><div class="logo"><img src="../../assets/img/brand/olegario-tech-logo-oficial.webp" alt=""></div>OLEGARIO TECH</div><span class="lock" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span></header><div class="eyebrow">Private Showroom / Acesso exclusivo</div><h1 id="title"><span>Clayton,</span> bem-vindo ao futuro da sua presença digital.</h1><p>Uma experiência desenvolvida exclusivamente para você pela OLEGARIO TECH. Utilize sua senha para conhecer o projeto que poderá transformar sua presença digital.</p><form id="unlock"><label for="password">Senha de acesso</label><div class="field"><input id="password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Cole sua senha"><button class="toggle" id="toggle" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div><button class="submit" id="submit" type="submit">EXPLORAR MEU PROJETO <span aria-hidden="true">→</span></button><p class="status" id="status" role="status" aria-live="polite"></p></form><noscript><p class="noscript">Ative o JavaScript para abrir o conteúdo criptografado.</p></noscript><footer class="foot"><strong>OLEGARIO TECH</strong> Conhecimento que vira ação.</footer></section></main><section class="viewer" id="viewer" hidden><header class="bar"><span>Demonstração exclusiva</span>
+<a id="contact" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17a9 9 0 1 1 4 3l-5 1z"/><path d="M8 10h8M8 14h5"/></svg>CONVERSAR SOBRE MEU PROJETO</a>
+<button type="button" id="close"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 3 10 10M13 3 3 13"/></svg>Encerrar acesso</button></header></section>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), gate=$('gate'), viewer=$('viewer'), pass=$('password'), status=$('status'), submit=$('submit'), toggle=$('toggle');
+const enc=new TextEncoder();const MAGIC=enc.encode('OTPS1'); const rounds=600000;
+let pending=null;
+function message(t,error=false){status.textContent=t;status.classList.toggle('error',error)}
+function b64(s){
+  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);
+  const raw=atob(s), out=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function load(signal){
+  const inline=$('encrypted-payload');
+  if(inline)return b64(inline.textContent);
+  const r=await fetch('./project.otenc',{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+  if(!r.ok)throw Error('download');
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function decrypt(buf,pwd){if(buf.length<49||!MAGIC.every((v,i)=>buf[i]===v))throw Error('format');const header=buf.subarray(0,33),salt=buf.subarray(5,21),iv=buf.subarray(21,33);const keyMaterial=await crypto.subtle.importKey('raw',enc.encode(pwd),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:rounds,hash:'SHA-256'},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt']);const compressed=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:header,tagLength:128},key,buf.subarray(33));const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));return new Response(stream).text()}
+function resetVisibility(){pass.type='password';toggle.textContent='Mostrar';toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-label','Mostrar senha')}
+function lock(focus=false){
+  pending?.abort(); pending=null;
+  const frame=$('frame');
+  if(frame){frame.remove();frame.removeAttribute('srcdoc')}
+  $('contact').removeAttribute('href');
+  viewer.hidden=true;gate.hidden=false;
+  pass.value='';submit.disabled=false;resetVisibility();message('');
+  if(focus)$('title').scrollIntoView({block:'nearest'});
+}
+toggle.addEventListener('click',()=>{const show=pass.type==='password';pass.type=show?'text':'password';toggle.textContent=show?'Ocultar':'Mostrar';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha')});
+$('close').addEventListener('click',()=>{lock(true);pass.focus({preventScroll:true})});
+addEventListener('pagehide',()=>lock());
+addEventListener('pageshow',e=>{if(e.persisted)lock()});
+$('unlock').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(pending||!viewer.hidden)return;
+  if(!window.isSecureContext||!globalThis.crypto?.subtle||!globalThis.DecompressionStream){
+    pass.value='';resetVisibility();message('Use Chrome, Edge ou Safari atualizado em uma conexão segura.',true);return
+  }
+  const task=pending=new AbortController();
+  submit.disabled=true;
+  let pwd=pass.value,html='',payload;
+  pass.value='';resetVisibility();
+  try{
+    message('Preparando sua experiência…');
+    try{payload=await load(task.signal)}catch{
+      if(!task.signal.aborted)message('Não foi possível carregar o projeto. Confira a conexão e tente novamente.',true);
+      return
+    }
+    if(task.signal.aborted)return;
+    try{html=await decrypt(payload,pwd)}catch{
+      if(!task.signal.aborted)message('Senha incorreta ou arquivo inválido. Confira a senha e tente novamente.',true);
+      return
+    }finally{pwd='';payload=null}
+    if(task.signal.aborted)return;
+    const frame=document.createElement('iframe');
+    frame.id='frame';frame.title='Demonstração do projeto';
+    frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    frame.referrerPolicy='no-referrer';
+    // Em srcdoc, uma âncora relativa apontaria para a página de entrada.
+    const bridge=`<script>
+      document.addEventListener('click',event=>{
+        const link=event.target.closest('a[href^="#"]');
+        if(!link)return;
+        event.preventDefault();
+        const id=link.getAttribute('href').slice(1);
+        const target=id?document.getElementById(id):document.body;
+        if(!target)return;
+        target.scrollIntoView({block:'start'});
+        if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
+        target.focus({preventScroll:true});
+      },true);
+    <\/script>`;
+    frame.srcdoc=html+bridge;html='';
+    $('contact').href='https://wa.me/5511912459144?text=Ol%C3%A1%2C%20OLEGARIO%20TECH%21%20Gostaria%20de%20conversar%20sobre%20a%20aprova%C3%A7%C3%A3o%20do%20projeto%20Clayton%20Bertonha%20e%20os%20pr%C3%B3ximos%20passos.';
+    gate.hidden=true;viewer.hidden=false;viewer.append(frame);
+    $('close').focus();message('');
+  }finally{
+    pwd='';html='';payload=null;
+    if(pending===task){pending=null;submit.disabled=false}
+  }
+});
+</script></body></html>
