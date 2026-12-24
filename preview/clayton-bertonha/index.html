@@ -31,8 +31,8 @@ iframe{width:100%;flex:1;min-height:0;border:0;background:#000}.noscript{padding
 .panel{min-width:0;width:min(100%,558px);border-radius:18px;padding:clamp(22px,5vw,42px);padding-top:clamp(18px,4vw,30px);padding-bottom:26px}
 .brand{padding-bottom:18px}
 .identity{display:flex;align-items:center;gap:14px;font-weight:700;font-size:15px;letter-spacing:.095em}
-.logo{width:49px;height:54px;position:relative;overflow:hidden;mix-blend-mode:screen}
-.logo img{position:absolute;width:260%;left:-80%;top:-61%}
+.logo{flex:none}
+.logo img{display:block;width:100%;height:auto;aspect-ratio:117/128}
 .lock,.field,.submit{border-radius:8px}
 .eyebrow{margin:24px 0 12px;font-size:10px;letter-spacing:.16em}
 h1{font-size:clamp(28px,5.7vw,40px);line-height:1.1;text-wrap:balance}
@@ -70,7 +70,7 @@ p{font-size:14px;margin-bottom:18px;line-height:1.5}
 .panel{width:48%;max-width:760px;padding:38px 0;margin:auto 0 auto max(5.7vw,env(safe-area-inset-left));background:none;border:0;box-shadow:none;border-radius:0}
 .brand{max-width:465px;border:0;padding:0}
 .identity{font-size:14px;letter-spacing:.14em;gap:12px}
-.logo{width:41px;height:47px}
+.logo{width:43px}
 .lock{border:0;color:#91d9ef;width:30px}
 .eyebrow{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:12px;letter-spacing:.2em;margin:clamp(28px,5vh,66px) 0 16px}
 .eyebrow:before{content:'';background:var(--gold);width:5px;height:13px;box-shadow:-8px 0 #ffc00060;transform:skew(-24deg);margin-left:10px}
@@ -97,8 +97,8 @@ input:focus-visible{outline:none}
 .gate{background:linear-gradient(#0b0d10,#0b0d10 60%,#08090b)}
 .panel{margin:0;width:min(87%,540px);padding:0;align-self:start}
 .brand{height:clamp(142px,57vw,337px);align-items:flex-start;max-width:none}
-.identity{flex-direction:column;align-items:flex-start;gap:6px;font-size:9px;letter-spacing:.08em}
-.logo{width:33px;height:37px}.lock{display:none}
+.identity{flex-direction:column;align-items:center;gap:5px;font-size:9px;letter-spacing:.08em}
+.logo{width:34px}.lock{display:none}
 .eyebrow{margin:8px 0 13px;font-size:10px}
 h1{font-size:clamp(29px,7.85vw,43px);margin-bottom:16px;line-height:1.08}
 .panel>p{width:100%;font-size:15px;line-height:1.46;margin-bottom:20px}
@@ -123,7 +123,23 @@ h1{font-size:clamp(29px,7.85vw,43px);margin-bottom:16px;line-height:1.08}
 @media(max-width:450px) and (max-height:730px){
 .art{height:59vw}.brand{height:48vw}
 }
-</style></head><body><main class="gate" id="gate"><div class="art" aria-hidden="true"></div><section class="panel" aria-labelledby="title"><header class="brand"><div class="identity"><div class="logo"><img src="../../assets/img/brand/olegario-tech-logo-oficial.webp" alt=""></div>OLEGARIO TECH</div><span class="lock" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span></header><div class="eyebrow">Convite exclusivo</div><h1 id="title"><span>Clayton,</span> bem-vindo ao futuro da sua presença digital.</h1><p>Preparamos uma experiência exclusiva para apresentar como sua trajetória profissional, sua autoridade comercial e suas soluções de mobilidade podem ganhar uma presença digital à altura do seu trabalho.</p><form id="unlock"><label for="password">Utilize sua senha para conhecer o projeto.</label><div class="field"><input id="password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Cole sua senha"><button class="toggle" id="toggle" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div><button class="submit" id="submit" type="submit">EXPLORAR MEU PROJETO <span aria-hidden="true">→</span></button><p class="status" id="status" role="status" aria-live="polite"></p></form><noscript><p class="noscript">Ative o JavaScript para abrir o conteúdo criptografado.</p></noscript><footer class="foot"><strong>PRIVATE SHOWROOM</strong> Conhecimento que vira ação.</footer></section></main><section class="viewer" id="viewer" hidden><header class="bar"><span>Demonstração exclusiva</span>
+.activation{display:grid;margin-top:12px}
+.activation .submit{margin:0;grid-area:1/1}
+.activation .submit:disabled{opacity:1;filter:none;color:transparent}
+.activation .submit:disabled + .status:not(.error){
+  grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:10px;
+  z-index:1;margin:0;padding:5px;color:#101114;font-size:clamp(13px,3vw,15px);
+  font-weight:700;line-height:1.3;pointer-events:none;text-align:center
+}
+.submit:disabled + .status:not(.error)::before{
+  content:"";flex:none;width:16px;height:16px;border:2px solid #10111450;
+  border-top-color:#101114;border-right-color:#101114;border-radius:50%
+}
+@media(prefers-reduced-motion:no-preference){
+  .submit:disabled + .status:not(.error)::before{animation:ot-wait .8s linear infinite}
+  @keyframes ot-wait{to{transform:rotate(1turn)}}
+}
+</style></head><body><main class="gate" id="gate"><div class="art" aria-hidden="true"></div><section class="panel" aria-labelledby="title"><header class="brand"><div class="identity"><div class="logo"><img src="../../assets/img/brand/olegario-tech-monograma-ot.webp" width="117" height="128" alt=""></div>OLEGARIO TECH</div><span class="lock" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span></header><div class="eyebrow">Convite exclusivo</div><h1 id="title"><span>Clayton,</span> bem-vindo ao futuro da sua presença digital.</h1><p>Preparamos uma experiência exclusiva para apresentar como sua trajetória profissional, sua autoridade comercial e suas soluções de mobilidade podem ganhar uma presença digital à altura do seu trabalho.</p><form id="unlock"><label for="password">Utilize sua senha para conhecer o projeto.</label><div class="field"><input id="password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Cole sua senha"><button class="toggle" id="toggle" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div><div class="activation"><button class="submit" id="submit" type="submit">EXPLORAR MEU PROJETO <span aria-hidden="true">→</span></button><p class="status" id="status" role="status" aria-live="polite"></p></div></form><noscript><p class="noscript">Ative o JavaScript para abrir o conteúdo criptografado.</p></noscript><footer class="foot"><strong>PRIVATE SHOWROOM</strong> Conhecimento que vira ação.</footer></section></main><section class="viewer" id="viewer" hidden><header class="bar"><span>Demonstração exclusiva</span>
 <a id="contact" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 17a9 9 0 1 1 4 3l-5 1z"/><path d="M8 10h8M8 14h5"/></svg>CONVERSAR SOBRE MEU PROJETO</a>
 <button type="button" id="close"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 3 10 10M13 3 3 13"/></svg>Encerrar acesso</button></header></section>
 
@@ -173,6 +189,8 @@ $('unlock').addEventListener('submit',async e=>{
   pass.value='';resetVisibility();
   try{
     message('Preparando sua experiência…');
+    if(document.activeElement===pass)pass.blur();
+    submit.scrollIntoView({block:'nearest',inline:'nearest'});
     try{payload=await load(task.signal)}catch{
       if(!task.signal.aborted)message('Não foi possível carregar o projeto. Confira a conexão e tente novamente.',true);
       return
