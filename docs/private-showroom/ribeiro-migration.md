@@ -19,3 +19,18 @@
 
 ## Estado
 Interface e loader prontos para integrar o pacote; payload, testes reais, migração administrativa e publicação ainda pendentes. Nenhuma senha foi gerada ou publicada neste PR.
+
+
+## Gerador local (implementado na PR)
+Pré-requisitos: Git e Node.js 18+; usar terminal interativo local, nunca CI. O gerador lê o commit fixado diretamente pelo Git, sem depender do estado da árvore de trabalho. Incorpora 63 imagens/variantes, 1 CSS e 2 JS (66 recursos). Bloqueia caminhos inesperados e recursos não resolvidos, gera senha aleatória de 192 bits, grava apenas o pacote cifrado e verifica descriptografia com WebCrypto, senha errada e adulteração. O autoteste usa dados sintéticos e não prova funcionamento do site real.
+
+Em uma pasta nova no notebook (PowerShell):
+
+```powershell
+git clone https://github.com/olegariotech-site/ribeiro-construcoes.git ribeiro-source
+git clone --branch feat/ot-private-showroom-ribeiro-v20 --single-branch https://github.com/olegariotech-site/olegariotech-site.git ot-showroom-ribeiro
+node .\ot-showroom-ribeiro\scripts\build-ribeiro-private.mjs --self-test
+node .\ot-showroom-ribeiro\scripts\build-ribeiro-private.mjs .\ribeiro-source .\ot-showroom-ribeiro\preview\ribeiro-construcoes\project.otenc
+```
+
+Guardar a senha exibida exclusivamente no gerenciador de senhas; não colar em chats, commits, logs, PRs ou artefatos. Conferir que apenas o arquivo cifrado foi criado e que a verificação passou. Testar localmente o showroom antes de adicionar o pacote à branch; não publicar nem alterar a visibilidade antes do roteiro de homologação. Não executar comandos de push automático ou merge.
