@@ -1,0 +1,9 @@
+{
+  "name":"ot-private-showroom",
+  "private":true,
+  "type":"module",
+  "engines":{"node":">=22"},
+  "scripts":{"test":"node --test tests.mjs","browsers":"node browsers.mjs","manager":"node manager.mjs"},
+  "dependencies":{"parse5":"7.3.0"},
+  "devDependencies":{"playwright":"1.62.1"}
+}

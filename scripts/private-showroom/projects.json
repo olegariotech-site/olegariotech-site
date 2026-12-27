@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "salao-henderson-reis",
+    "name": "Salão Henderson Reis",
+    "article": "do",
+    "branch": "main",
+    "commit": "2e68f326440642ca0ac6b3e30b3c0327e1c2523a",
+    "repo": "olegariotech-site/salao-henderson-reis",
+    "legacy": "https://olegariotech-site.github.io/salao-henderson-reis/"
+  },
+  {
+    "slug": "ribeiro-construcoes",
+    "name": "Ribeiro Construções",
+    "article": "da",
+    "branch": "main",
+    "commit": "6db0c64a703d5ee6780adbed9ff3b2cec9c0283f",
+    "repo": "olegariotech-site/ribeiro-construcoes",
+    "legacy": "https://olegariotech-site.github.io/ribeiro-construcoes/"
+  },
+  {
+    "slug": "padrao-pneus",
+    "name": "Padrão Pneus",
+    "article": "da",
+    "branch": "desenvolvimento-v1",
+    "commit": "2b12941f1476afe545432f8626d64277705da3b7",
+    "repo": "olegariotech-site/padrao-pneus",
+    "legacy": "https://olegariotech-site.github.io/padrao-pneus/"
+  },
+  {
+    "slug": "all-in-club-valinhos",
+    "name": "All In Club Valinhos",
+    "article": "do",
+    "branch": "preview-v1",
+    "commit": "800f6c52323bce3c1bd0f03f8b13a72de5e98ac9",
+    "repo": "olegariotech-site/all-in-club-valinhos",
+    "legacy": "https://olegariotech-site.github.io/all-in-club-valinhos/"
+  },
+  {
+    "slug": "atacadao-valinhos",
+    "name": "Atacadão Valinhos",
+    "article": "do",
+    "branch": "gh-pages",
+    "commit": "965962bb6b2b43da63ff93a3144f00373fdca3e0",
+    "repo": "olegariotech-site/atacadao-valinhos",
+    "legacy": "https://olegariotech-site.github.io/atacadao-valinhos/"
+  }
+]
