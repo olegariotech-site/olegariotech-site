@@ -2,6 +2,7 @@
 // Local-only builder. Never run a real build in CI or capture its terminal output.
 import { execFileSync } from 'node:child_process';
 import { randomBytes, createHash } from 'node:crypto';
+import { handoff } from './private-showroom/handoff.mjs';
 import { encrypt, verify } from './private-showroom/crypto.mjs';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
@@ -31,7 +32,7 @@ if(process.argv.includes('--self-test')){
  const read=p=>execFileSync('git',['-C',root,'show',SOURCE+':'+p],{maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});
  const {html,used,images}=pack(read);if(used.length!==66)throw Error('Expected 66 source resources; found '+used.length+'. Audit before proceeding.');
  const password=randomBytes(24).toString('base64url');const payload=encrypt(html,password);await verify(payload,password,html);
+ await handoff(password);
  mkdirSync(dirname(output),{recursive:true});writeFileSync(output,payload,{flag:'wx',mode:0o600});
  console.log('Encrypted package generated: '+output+'\nSource: '+SOURCE+'\nResources: '+used.length+' ('+images+' images)\nBytes: '+payload.length+'\nSHA256: '+createHash('sha256').update(payload).digest('hex')+'\nRound-trip, wrong password and tamper: PASS');
- console.log('\nPRIVATE PASSWORD (save in your password manager; never paste into GitHub, CI or chat):\n'+password+'\n');
 }

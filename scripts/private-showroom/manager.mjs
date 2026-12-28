@@ -2,6 +2,7 @@
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { homedir } from 'node:os';
+import { handoff } from './handoff.mjs';
 import { createServer } from 'node:http';
 import {
   existsSync,
@@ -372,6 +373,7 @@ async function main() {
             record(command, p.slug, 'preservado');
             continue;
           }
+          if (password) await handoff(password);
           const version = release(p, payload);
           if (p.current !== version) {
             p.previous = p.current;
@@ -380,10 +382,6 @@ async function main() {
             p.hasPackage = !!payload;
           }
           verified(p);
-          if (password)
-            process.stdout.write(
-              'Guarde agora no cofre de senhas local. Exibição única.\n' + password + '\n',
-            );
         }
         if (command === 'rollback')
           [p.hasPackage, p.previousPackage] = [p.previousPackage, p.hasPackage];

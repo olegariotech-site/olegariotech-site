@@ -22,7 +22,7 @@
 
 ## Administração local
 
-Em `scripts/private-showroom`, duplo clique em `abrir.cmd` ou rode `node manager.mjs`. Cada abertura executa uma operação. Selecione a ação e o número exibido. No modo de linha de comando, alterações são simuladas sem `--apply`. Com a opção, ainda é preciso confirmar no terminal. A única saída de senha nova é o terminal interativo. Guarde-a no cofre e feche o terminal. Não grave a sessão. As operações não têm comandos para alterar GitHub, DNS ou produção.
+Em `scripts/private-showroom`, duplo clique em `abrir.cmd` ou rode `node manager.mjs`. Cada abertura executa uma operação. Selecione a ação e o número exibido. No modo de linha de comando, alterações são simuladas sem `--apply`. Com a opção, ainda é preciso confirmar no terminal. Ao gerar ou trocar senha, abra o endereço temporário de 127.0.0.1 indicado pelo terminal. Digite no terminal o código mostrado nessa aba em até dois minutos. A senha aparece apenas na aba local durante 90 segundos. Guarde-a no cofre, feche a aba e confirme o sucesso da geração no terminal. Não grave a sessão. Se perder a senha, gere uma nova versão com rotate. O código de pareamento deixa de valer ao fechar o servidor de uso único. A entrega usa HTTP exclusivamente na interface de loopback. Use somente máquina e navegador de confiança, sem extensões que capturem a tela ou o conteúdo. A importação do piloto não exige essa etapa. As operações não têm comandos para alterar GitHub, DNS ou produção.
 
 | Comando após `node manager.mjs` | Efeito |
 |---|---|

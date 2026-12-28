@@ -98,3 +98,23 @@ test('simulação limitada à lista de cinco, sem confirmação não grava', () 
   assert.throws(() => run('prepare', 'clayton-bertonha'));
   assert.throws(() => run('pack', 'all'));
 });
+
+test('a entrega de senha não funciona sem terminal e não ecoa segredo na saída', async () => {
+  const script =
+    "import {handoff} from './handoff.mjs'; import {readFileSync} from 'node:fs'; await handoff(readFileSync(0,'utf8'))";
+  const input = newPassword();
+  assert.throws(
+    () =>
+      execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+        cwd: new URL('.', import.meta.url),
+        input,
+        stdio: 'pipe',
+        env: { ...process.env, CI: '1' },
+      }),
+    (e) =>
+      e.status === 1 &&
+      !e.stdout.includes(input) &&
+      !e.stderr.includes(input) &&
+      e.stderr.includes('Terminal local'),
+  );
+});
